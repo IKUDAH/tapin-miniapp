@@ -1,0 +1,123 @@
+/***********************************************
+ * stats.wxss
+ * 个人统计页面样式
+ ***********************************************/
+
+/* 页面整体样式 */
+.page {
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  background: #f3f4f6;
+  min-height: 100vh;
+}
+
+/* 页面标题样式 */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+/* 返回按钮样式 */
+.back {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background-color: #e5e7eb;
+  color: #111827;
+  font-size: 26rpx;
+}
+
+/* 标题样式 */
+.title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+/* 统计卡片样式 */
+.card {
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 28rpx 32rpx;
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.08);
+}
+
+/* 统计项样式 */
+.stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 统计项 */
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  align-items: center;
+}
+
+/* 统计项值样式 */
+.value {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* 统计项标签样式 */
+.label {
+  font-size: 24rpx;
+  color: #6b7280;
+}
+
+/* 分隔线样式 */
+.divider {
+  width: 2rpx;
+  height: 72rpx;
+  background-color: #e5e7eb;
+}
+
+/* 分节样式 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+/* 分节标题样式 */
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+/* 项目样式 */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+/* 项目标题样式 */
+.item-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+/* 项目元数据样式 */
+.item-meta {
+  font-size: 24rpx;
+  color: #6b7280;
+}
+
+/* 空白样式 */
+.empty {
+  font-size: 24rpx;
+  color: #9ca3af;
+  text-align: center;
+  padding: 32rpx 0;
+}

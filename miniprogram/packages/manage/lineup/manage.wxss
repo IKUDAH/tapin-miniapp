@@ -1,0 +1,86 @@
+/***********************************************
+ * 页面样式：阵容管理
+ ***********************************************/
+
+/* 全局样式 */
+.page {
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  background: #f3f4f6;
+  min-height: 100vh;
+}
+
+/* 卡片样式 */
+.card {
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.08);
+}
+
+/* 标题样式 */
+.title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 12rpx;
+}
+
+/* 元数据样式 */
+.meta {
+  font-size: 26rpx;
+  color: #6b7280;
+}
+
+/* 阵容列表样式 */
+.lineup-list {
+  margin-top: 10px;
+}
+
+/* 每个阵容项样式 */
+.lineup-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+/* 按钮样式 */
+.button {
+  background-color: #007aff;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 5px;
+  text-align: center;
+}
+
+/* 按钮悬停效果 */
+.button:hover {
+  background-color: #005bb5;
+}
+
+/* 主按钮样式 */
+.primary {
+  margin-top: auto;
+  background-color: #111827;
+  color: #ffffff;
+  border-radius: 999rpx;
+  padding: 24rpx 0;
+  font-size: 32rpx;
+}
+
+/* 次按钮样式 */
+.secondary {
+  margin-top: 16rpx;
+  background-color: transparent;
+  color: #111827;
+  border-radius: 999rpx;
+  border: 2rpx solid #111827;
+  padding: 22rpx 0;
+  font-size: 32rpx;
+}

@@ -1,0 +1,32 @@
+{
+  "cloud": true,
+  "pages": [
+    "pages/activity/list",
+    "pages/activity/detail",
+    "pages/activity/create",
+    "pages/team/home",
+    "pages/me/home"
+  ],
+  "tabBar": {
+    "color": "#9ca3af",
+    "selectedColor": "#111827",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/activity/list", "text": "活动" },
+      { "pagePath": "pages/team/home", "text": "球队" },
+      { "pagePath": "pages/me/home", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "subPackages": [
+    {
+      "root": "packages/manage",
+      "pages": ["lineup/manage", "lineup/view"]
+    },
+    {
+      "root": "packages/profile",
+      "pages": ["me/stats"]
+    }
+  ]
+}

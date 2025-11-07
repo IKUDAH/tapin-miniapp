@@ -1,0 +1,29 @@
+/* success.wxss - 活动成功页面样式 */
+
+.page-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #f0f0f0;
+}
+
+.success-message {
+    font-size: 24px;
+    color: #4caf50;
+    margin-bottom: 20px;
+}
+
+.button {
+    padding: 10px 20px;
+    background-color: #2196f3;
+    color: white;
+    border-radius: 5px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: #1976d2;
+}

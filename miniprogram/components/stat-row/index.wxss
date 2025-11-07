@@ -1,0 +1,20 @@
+/* 
+  该文件是 stat-row 组件的样式文件。 
+  请根据项目需求添加具体的样式规则。 
+*/ 
+
+.stat-row {
+  /* 示例样式 */
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.stat-row .label {
+  font-weight: bold;
+}
+
+.stat-row .value {
+  color: #333;
+}

@@ -1,0 +1,4 @@
+<view class="stat-row">
+  <text class="stat-title">{{title}}</text>
+  <text class="stat-value">{{value}}</text>
+</view>

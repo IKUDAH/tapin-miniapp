@@ -1,0 +1,43 @@
+/* 全局样式文件 */
+
+/* 设置全局字体 */
+body {
+    font-family: "Helvetica Neue", "Arial", sans-serif;
+}
+
+/* 设置全局背景色 */
+page {
+    background-color: #f8f8f8;
+}
+
+/* 设置全局边距和填充 */
+.container {
+    padding: 16px;
+    margin: 0 auto;
+}
+
+/* 按钮样式 */
+.button {
+    background-color: #007aff;
+    color: white;
+    border-radius: 8px;
+    padding: 10px 20px;
+    text-align: center;
+}
+
+/* 统一圆角 */
+.card {
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* 列表样式 */
+.list {
+    list-style-type: none;
+    padding: 0;
+}
+
+/* 统一阴影效果 */
+.shadow {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}

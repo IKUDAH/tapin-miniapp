@@ -1,0 +1,36 @@
+<view class="page">
+  <view class="header">
+    <button class="back" bindtap="handleBack">返回</button>
+    <view class="title">我的报名</view>
+  </view>
+
+  <view class="card stats">
+    <view class="stat">
+      <view class="value">{{summary.totalSignups}}</view>
+      <view class="label">累计报名</view>
+    </view>
+    <view class="divider"></view>
+    <view class="stat">
+      <view class="value">{{summary.totalAttended}}</view>
+      <view class="label">实际出席</view>
+    </view>
+    <view class="divider"></view>
+    <view class="stat">
+      <view class="value">{{summary.attendanceRate}}</view>
+      <view class="label">到场率</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">最近活动</view>
+    <block wx:if="{{recent.length}}">
+      <block wx:for="{{recent}}" wx:key="title">
+        <view class="card item">
+          <view class="item-title">{{item.title}}</view>
+          <view class="item-meta">{{item.date}} ｜ {{item.status}}</view>
+        </view>
+      </block>
+    </block>
+    <view wx:else class="empty">暂无报名记录</view>
+  </view>
+</view>

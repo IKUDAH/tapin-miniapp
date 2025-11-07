@@ -1,0 +1,81 @@
+<view class="manage-container">
+  <text class="title">阵容管理</text>
+  
+  <view class="lineup-list">
+    <block wx:for="{{lineups}}" wx:key="index">
+      <view class="lineup-item">
+        <text class="lineup-title">{{item.title}}</text>
+        <button class="edit-button" bindtap="editLineup">编辑</button>
+        <button class="delete-button" bindtap="deleteLineup">删除</button>
+      </view>
+    </block>
+  </view>
+
+  <button class="add-button" bindtap="addLineup">添加阵容</button>
+</view>
+
+<style>
+  .manage-container {
+    padding: 20px;
+  }
+  .title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+  .lineup-list {
+    margin-bottom: 20px;
+  }
+  .lineup-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+  }
+  .edit-button, .delete-button, .add-button {
+    background-color: #007aff;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+  }
+</style>
+
+<view class="page">
+  <view class="card header">
+    <view class="title">{{lineup.matchTitle}}</view>
+    <view class="meta">时间：{{lineup.startAt}}</view>
+    <view class="meta">地点：{{lineup.venue}}</view>
+  </view>
+
+  <view class="card section">
+    <view class="section-head">
+      <view class="section-title">首发阵容</view>
+      <button size="mini" bindtap="handleEditStarter">编辑</button>
+    </view>
+    <block wx:for="{{starters}}" wx:key="name">
+      <view class="player">
+        <view class="name">{{item.name}}</view>
+        <view class="pos">{{item.position}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="card section">
+    <view class="section-head">
+      <view class="section-title">替补名单</view>
+      <button size="mini" bindtap="handleEditBench">编辑</button>
+    </view>
+    <block wx:for="{{bench}}" wx:key="name">
+      <view class="player">
+        <view class="name">{{item.name}}</view>
+        <view class="pos">{{item.position}}</view>
+      </view>
+    </block>
+  </view>
+
+  <button class="primary" bindtap="handlePublish">发布阵容</button>
+  <button class="secondary" bindtap="handlePreview">预览阵容</button>
+</view>

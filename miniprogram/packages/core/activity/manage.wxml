@@ -1,0 +1,18 @@
+<activity-manage>
+<view class="container">
+  <view class="header">
+    <text class="title">活动管理</text>
+  </view>
+  <view class="activity-list">
+    <block wx:for="{{activities}}" wx:key="index">
+      <view class="activity-item">
+        <text class="activity-title">{{item.title}}</text>
+        <text class="activity-date">{{item.startAt | date}} - {{item.endAt | date}}</text>
+        <button class="edit-button" bindtap="editActivity" data-id="{{item._id}}">编辑</button>
+        <button class="delete-button" bindtap="deleteActivity" data-id="{{item._id}}">删除</button>
+      </view>
+    </block>
+  </view>
+  <button class="add-button" bindtap="createActivity">新增活动</button>
+</view>
+</activity-manage>

@@ -1,0 +1,21 @@
+<view class="page">
+  <view class="profile">
+    <block wx:if="{{user.avatar}}">
+      <image class="avatar" src="{{user.avatar}}" mode="aspectFill" />
+    </block>
+    <view wx:else class="avatar placeholder"></view>
+    <view class="info">
+      <view class="name">{{user.nickname}}</view>
+      <view class="summary">出场：{{user.stats.totalMatches}} 场｜进球：{{user.stats.totalGoals}} 粒</view>
+    </view>
+  </view>
+
+  <view class="shortcuts">
+    <block wx:for="{{shortcuts}}" wx:key="text">
+      <button class="shortcut" data-url="{{item.target}}" bindtap="handleNavigate">
+        <text class="icon">{{item.icon}}</text>
+        <text class="text">{{item.text}}</text>
+      </button>
+    </block>
+  </view>
+</view>

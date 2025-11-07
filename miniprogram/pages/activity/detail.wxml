@@ -1,0 +1,32 @@
+<view class="page">
+  <view class="card hero">
+    <view class="title">{{activity.title}}</view>
+    <view class="meta">时间：{{activity.startAt}} 至 {{activity.endAt}}</view>
+    <view class="meta">地点：{{activity.venue}}</view>
+    <view class="meta">主办：{{activity.host}}</view>
+  </view>
+
+  <view class="card info">
+    <view class="row">
+      <view class="label">报名情况</view>
+      <view class="value">{{activity.signed}} / {{activity.quota}}</view>
+    </view>
+    <view class="row">
+      <view class="label">费用</view>
+      <view class="value">{{activity.fee || "免费"}}</view>
+    </view>
+    <view class="row">
+      <view class="label">候补报名</view>
+      <view class="value">{{activity.allowWaitlist ? "支持" : "不支持"}}</view>
+    </view>
+  </view>
+
+  <view class="card description">
+    <view class="section-title">活动说明</view>
+    <view class="content">{{activity.description}}</view>
+  </view>
+
+  <button class="primary" bindtap="handleToggleSignup">
+    {{isSigned ? "取消报名" : "立即报名"}}
+  </button>
+</view>

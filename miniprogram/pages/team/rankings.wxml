@@ -1,0 +1,10 @@
+<view class="rankings">
+  <text class="title">球队排名</text>
+  <block wx:for="{{rankings}}" wx:key="index">
+    <view class="rank-item">
+      <text class="rank">{{index + 1}}</text>
+      <text class="team-name">{{item.teamName}}</text>
+      <text class="points">{{item.points}} 分</text>
+    </view>
+  </block>
+</view>

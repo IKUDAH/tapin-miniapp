@@ -1,0 +1,15 @@
+<view class="page">
+  <block wx:for="{{activities}}" wx:key="_id">
+    <view class="card" data-id="{{item._id}}" bindtap="handleOpen">
+      <view class="card-header">
+        <view class="title">{{item.title}}</view>
+        <view class="status {{item.isSigned ? 'signed' : 'open'}}">
+          {{item.isSigned ? "已报名" : "可报名"}}
+        </view>
+      </view>
+      <view class="meta">时间：{{item.startAt}}</view>
+      <view class="meta">地点：{{item.venue}}</view>
+      <view class="meta">报名：{{item.signed}} / {{item.quota}}</view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,100 @@
+/* 
+ * 该文件是阵容查看页面的样式文件
+ * 采用极简风格，保持界面整洁
+ */
+
+.page {
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  background: #f3f4f6;
+  min-height: 100vh;
+}
+
+.card {
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.08);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.match {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.meta {
+  font-size: 26rpx;
+  color: #6b7280;
+}
+
+.note {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #4b5563;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f1f5f9;
+}
+
+.player:last-child {
+  border-bottom: none;
+}
+
+.badge {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge.bench {
+  background: #6366f1;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.name {
+  font-size: 28rpx;
+  color: #111827;
+}
+
+.pos {
+  font-size: 24rpx;
+  color: #6b7280;
+}

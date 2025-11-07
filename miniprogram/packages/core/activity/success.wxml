@@ -1,0 +1,35 @@
+<view class="success-container">
+  <text class="success-message">报名成功！</text>
+  <text class="next-steps">请查看活动详情，期待您的参与！</text>
+  <navigator class="button" url="../detail/detail">查看活动详情</navigator>
+</view>
+
+<style>
+.success-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.success-message {
+  font-size: 24px;
+  color: #4CAF50;
+  margin-bottom: 10px;
+}
+
+.next-steps {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.button {
+  background-color: #007AFF;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 5px;
+  text-align: center;
+}
+</style>

@@ -1,0 +1,15 @@
+{
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "setting": {
+    "es6": true,
+    "enhance": true
+  },
+  "appid": "wx52423d2077793493",
+  "compileType": "miniprogram",
+  "projectname": "TapIn",
+  "description": "TapIn Football Sign-up Mini Program",
+  "cloudbaseRoot": "",
+  "scripts": {},
+  "condition": {}
+}

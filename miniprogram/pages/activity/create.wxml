@@ -1,0 +1,56 @@
+<view class="page">
+  <view class="card">
+    <view class="field">
+      <view class="label">活动标题</view>
+      <input class="input" placeholder="例：周末友谊赛" value="{{form.title}}" data-field="title" bindinput="handleInput" />
+    </view>
+
+    <view class="field">
+      <view class="label">开始时间</view>
+      <picker mode="datetime" value="{{form.startAt}}" data-field="startAt" bindchange="handlePicker">
+        <view class="picker">{{form.startAt || "请选择开始时间"}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="label">结束时间</view>
+      <picker mode="datetime" value="{{form.endAt}}" data-field="endAt" bindchange="handlePicker">
+        <view class="picker">{{form.endAt || "请选择结束时间"}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="label">场地</view>
+      <input class="input" placeholder="例：TapIn Arena" value="{{form.venue}}" data-field="venue" bindinput="handleInput" />
+    </view>
+
+    <view class="field">
+      <view class="label">名额</view>
+      <input class="input" type="number" value="{{form.quota}}" data-field="quota" bindinput="handleInput" />
+    </view>
+
+    <view class="field">
+      <view class="label">费用</view>
+      <input class="input" placeholder="例：50 元 / 人" value="{{form.fee}}" data-field="fee" bindinput="handleInput" />
+    </view>
+
+    <view class="field switch-row">
+      <view class="label">候补报名</view>
+      <switch checked="{{form.allowWaitlist}}" bindchange="handleToggleWaitlist" />
+    </view>
+
+    <view class="field">
+      <view class="label">活动说明</view>
+      <textarea
+        class="input textarea"
+        placeholder="填写活动详情、注意事项等"
+        value="{{form.description}}"
+        data-field="description"
+        bindinput="handleInput"
+        auto-height
+      />
+    </view>
+  </view>
+
+  <button class="primary" bindtap="handleSubmit">创建活动</button>
+</view>
