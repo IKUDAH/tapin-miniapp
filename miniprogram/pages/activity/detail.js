@@ -2,6 +2,12 @@
 
 const { activityMap } = require("../../utils/activity");
 
+const findActivityById = id => {
+  if (!id) return null;
+  const custom = wx.getStorageSync("customActivities") || [];
+  return activityMap[id] || custom.find(item => item._id === id) || null;
+};
+
 Page({
   data: {
     activity: null,
@@ -9,7 +15,7 @@ Page({
   },
   onLoad(options) {
     const { id = "" } = options;
-    const activity = activityMap[id];
+    const activity = findActivityById(id);
     if (!activity) {
       wx.showToast({ title: "活动不存在", icon: "none" });
       setTimeout(() => wx.navigateBack({ delta: 1 }), 600);
@@ -28,7 +34,7 @@ Page({
       key: "recentActivity",
       success: ({ data }) => {
         if (data && data._id) {
-          const mapped = activityMap[data._id] || data;
+          const mapped = findActivityById(data._id) || data;
           this.setData({ activity: { ...mapped } });
           wx.setNavigationBarTitle({ title: mapped.title });
         }
@@ -38,6 +44,11 @@ Page({
   handleToggleSignup() {
     const activity = this.data.activity;
     if (!activity) return;
+
+    if (!this.data.isSigned && activity.signed >= activity.quota) {
+      wx.showToast({ title: "名额已满，无法报名", icon: "none" });
+      return;
+    }
 
     const { isSigned } = this.data;
     const nextSigned = Math.max(0, Math.min(activity.quota, activity.signed + (isSigned ? -1 : 1)));

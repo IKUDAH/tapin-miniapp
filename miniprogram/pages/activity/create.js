@@ -35,6 +35,10 @@ Page({
       status: "open"
     };
 
+    const customActivities = wx.getStorageSync("customActivities") || [];
+    customActivities.unshift(newActivity);
+    wx.setStorage({ key: "customActivities", data: customActivities });
+
     wx.setStorage({
       key: "recentActivity",
       data: newActivity

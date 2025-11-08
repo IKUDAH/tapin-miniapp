@@ -24,8 +24,8 @@
   <view class="section">
     <view class="section-title">最近活动</view>
     <block wx:if="{{recent.length}}">
-      <block wx:for="{{recent}}" wx:key="title">
-        <view class="card item">
+      <block wx:for="{{recent}}" wx:key="id">
+        <view class="card item" data-id="{{item.id}}" bindtap="handleOpen">
           <view class="item-title">{{item.title}}</view>
           <view class="item-meta">{{item.date}} ｜ {{item.status}}</view>
         </view>

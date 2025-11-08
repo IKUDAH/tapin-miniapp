@@ -1,17 +1,42 @@
-// stats.js
+const { activityMap } = require("../../../utils/activity");
+
 Page({
   data: {
     summary: {
-      totalSignups: 8,
-      totalAttended: 6,
-      attendanceRate: "75%"
+      totalSignups: 0,
+      totalAttended: 0,
+      attendanceRate: "0%"
     },
-    recent: [
-      { title: "周末友谊赛", status: "已参加", date: "2025-11-10" },
-      { title: "体能训练营", status: "已报名", date: "2025-11-20" }
-    ]
+    recent: []
+  },
+  onShow() {
+    const signedMap = wx.getStorageSync("signedActivities") || {};
+    const ids = Object.keys(signedMap);
+    const recent = ids
+      .map(id => activityMap[id])
+      .filter(Boolean)
+      .map(item => ({
+        title: item.title,
+        status: "已报名",
+        date: item.startAt,
+        id: item._id
+      }));
+    this.setData({
+      recent,
+      summary: {
+        totalSignups: recent.length,
+        totalAttended: 0,
+        attendanceRate: "0%"
+      }
+    });
   },
   handleBack() {
     wx.navigateBack({ delta: 1 });
+  },
+  handleOpen(e) {
+    const { id } = e.currentTarget.dataset;
+    if (id) {
+      wx.navigateTo({ url: `/pages/activity/detail?id=${id}` });
+    }
   }
 });

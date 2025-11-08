@@ -1,10 +1,14 @@
 const { activities: activitySeeds } = require("../../utils/activity");
 
 const getSignedMap = () => wx.getStorageSync("signedActivities") || {};
+const getCustomActivities = () => wx.getStorageSync("customActivities") || [];
 
 Page({
   data: {
-    activities: activitySeeds.map(item => ({ ...item, isSigned: false }))
+    activities: []
+  },
+  onLoad() {
+    this.refreshActivities();
   },
   handleOpen(e) {
     const { id } = e.currentTarget.dataset;
@@ -20,41 +24,28 @@ Page({
     });
   },
   onShow() {
+    this.refreshActivities();
+  },
+  onPullDownRefresh() {
+    this.refreshActivities(true);
+    wx.stopPullDownRefresh();
+    wx.showToast({ title: "列表已更新", icon: "success", duration: 600 });
+  },
+  refreshActivities(isRefresh = false) {
     const signedMap = getSignedMap();
-    const withStatus = this.data.activities.map(item => ({
+    const custom = getCustomActivities();
+    const seeds = isRefresh
+      ? activitySeeds.map((item, index) => ({
+          ...item,
+          signed: Math.min(item.quota, item.signed + (index % 2 === 0 ? 1 : 0))
+        }))
+      : activitySeeds;
+
+    const merged = [...custom, ...seeds].map(item => ({
       ...item,
       isSigned: !!signedMap[item._id]
     }));
-    wx.getStorage({
-      key: "recentActivity",
-      success: ({ data }) => {
-        if (data && data._id) {
-          const exists = withStatus.some(item => item._id === data._id);
-          const updated = exists
-            ? withStatus.map(item =>
-                item._id === data._id
-                  ? { ...item, ...data, isSigned: !!signedMap[data._id] }
-                  : item
-              )
-            : [{ ...data, isSigned: !!signedMap[data._id] }, ...withStatus];
-          this.setData({ activities: updated });
-        } else {
-          this.setData({ activities: withStatus });
-        }
-      },
-      fail: () => {
-        this.setData({ activities: withStatus });
-      }
-    });
-  },
-  onPullDownRefresh() {
-    const refreshed = activitySeeds.map((item, index) => ({
-      ...item,
-      signed: Math.min(item.quota, item.signed + (index % 2 === 0 ? 1 : 0)),
-      isSigned: !!getSignedMap()[item._id]
-    }));
-    this.setData({ activities: refreshed });
-    wx.stopPullDownRefresh();
-    wx.showToast({ title: "列表已更新", icon: "success", duration: 600 });
+
+    this.setData({ activities: merged });
   }
 });

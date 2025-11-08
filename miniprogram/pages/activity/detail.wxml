@@ -26,7 +26,11 @@
     <view class="content">{{activity.description}}</view>
   </view>
 
-  <button class="primary" bindtap="handleToggleSignup">
-    {{isSigned ? "取消报名" : "立即报名"}}
+  <button
+    class="primary"
+    bindtap="handleToggleSignup"
+    disabled="{{!isSigned && activity.signed >= activity.quota}}"
+  >
+    {{isSigned ? "取消报名" : (activity.signed >= activity.quota ? "名额已满" : "立即报名")}}
   </button>
 </view>
