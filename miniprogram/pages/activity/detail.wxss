@@ -78,12 +78,31 @@
 }
 
 .primary {
-    margin-top: auto;
-    background-color: #111827;
-    color: #ffffff;
-    border-radius: 999rpx;
-    padding: 26rpx 0;
-    font-size: 32rpx;
+  margin-top: auto;
+  background-color: #111827;
+  color: #ffffff;
+  border-radius: 999rpx;
+  padding: 26rpx 0;
+  font-size: 32rpx;
+}
+
+.secondary {
+  margin-top: 16rpx;
+  background-color: transparent;
+  color: #111827;
+  border-radius: 999rpx;
+  border: 2rpx solid #111827;
+  padding: 24rpx 0;
+  font-size: 32rpx;
+}
+
+.danger {
+  margin-top: 16rpx;
+  background-color: #f87171;
+  color: #ffffff;
+  border-radius: 999rpx;
+  padding: 26rpx 0;
+  font-size: 32rpx;
 }
 
 .header {

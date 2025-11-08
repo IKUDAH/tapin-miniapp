@@ -5,26 +5,30 @@ const getCustomActivities = () => wx.getStorageSync("customActivities") || [];
 
 Page({
   data: {
+    searchTerm: "",
+    allActivities: [],
     activities: []
   },
   onLoad() {
     this.refreshActivities();
   },
+  onShow() {
+    this.refreshActivities();
+  },
+  handleSearchInput(e) {
+    const value = e.detail.value.trim();
+    this.setData({ searchTerm: value }, this.applyFilter);
+  },
+  handleClearSearch() {
+    this.setData({ searchTerm: "" }, this.applyFilter);
+  },
   handleOpen(e) {
     const { id } = e.currentTarget.dataset;
     const activity = this.data.activities.find(item => item._id === id);
     if (activity) {
-      wx.setStorage({
-        key: "recentActivity",
-        data: { ...activity }
-      });
+      wx.setStorage({ key: "recentActivity", data: { ...activity } });
     }
-    wx.navigateTo({
-      url: `/pages/activity/detail?id=${id}`
-    });
-  },
-  onShow() {
-    this.refreshActivities();
+    wx.navigateTo({ url: `/pages/activity/detail?id=${id}` });
   },
   onPullDownRefresh() {
     this.refreshActivities(true);
@@ -46,6 +50,16 @@ Page({
       isSigned: !!signedMap[item._id]
     }));
 
-    this.setData({ activities: merged });
+    this.setData({ allActivities: merged }, this.applyFilter);
+  },
+  applyFilter() {
+    const { searchTerm, allActivities } = this.data;
+    if (!searchTerm) {
+      this.setData({ activities: allActivities });
+      return;
+    }
+    const keyword = searchTerm.toLowerCase();
+    const filtered = allActivities.filter(item => item.title.toLowerCase().includes(keyword));
+    this.setData({ activities: filtered });
   }
 });

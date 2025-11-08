@@ -52,5 +52,7 @@
     </view>
   </view>
 
-  <button class="primary" bindtap="handleSubmit">创建活动</button>
+  <button class="primary" bindtap="handleSubmit">
+    {{editingId ? "保存修改" : "创建活动"}}
+  </button>
 </view>

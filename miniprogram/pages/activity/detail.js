@@ -11,7 +11,8 @@ const findActivityById = id => {
 Page({
   data: {
     activity: null,
-    isSigned: false
+    isSigned: false,
+    isCustom: false
   },
   onLoad(options) {
     const { id = "" } = options;
@@ -22,24 +23,34 @@ Page({
       return;
     }
     const signedMap = wx.getStorageSync("signedActivities") || {};
+    const custom = wx.getStorageSync("customActivities") || [];
+    const isCustom = custom.some(item => item._id === id);
     this.setData({
       activity: { ...activity },
-      isSigned: !!signedMap[id]
+      isSigned: !!signedMap[id],
+      isCustom
     });
     wx.setNavigationBarTitle({ title: activity.title });
   },
   onShow() {
-    if (this.data.activity) return;
-    wx.getStorage({
-      key: "recentActivity",
-      success: ({ data }) => {
-        if (data && data._id) {
-          const mapped = findActivityById(data._id) || data;
-          this.setData({ activity: { ...mapped } });
-          wx.setNavigationBarTitle({ title: mapped.title });
-        }
-      }
+    const currentId = this.data.activity ? this.data.activity._id : "";
+    const recent = wx.getStorageSync("recentActivity");
+    const targetId = currentId || (recent && recent._id) || "";
+    if (!targetId) return;
+
+    const mapped = findActivityById(targetId) || recent;
+    if (!mapped) return;
+
+    const signedMap = wx.getStorageSync("signedActivities") || {};
+    const custom = wx.getStorageSync("customActivities") || [];
+    const isCustom = custom.some(item => item._id === targetId);
+
+    this.setData({
+      activity: { ...mapped },
+      isSigned: !!signedMap[targetId],
+      isCustom
     });
+    wx.setNavigationBarTitle({ title: mapped.title });
   },
   handleToggleSignup() {
     const activity = this.data.activity;
@@ -66,19 +77,44 @@ Page({
       activity: updatedActivity
     });
 
-    wx.setStorage({
-      key: "signedActivities",
-      data: signedMap
-    });
-    wx.setStorage({
-      key: "recentActivity",
-      data: updatedActivity
-    });
+    wx.setStorage({ key: "signedActivities", data: signedMap });
+    wx.setStorage({ key: "recentActivity", data: updatedActivity });
+
+    if (this.data.isCustom) {
+      const custom = wx.getStorageSync("customActivities") || [];
+      const nextCustom = custom.map(item => (item._id === activity._id ? updatedActivity : item));
+      wx.setStorage({ key: "customActivities", data: nextCustom });
+    }
 
     wx.showToast({
       title: isSigned ? "取消报名占位" : "报名成功占位",
       icon: "none"
     });
+  },
+  handleEdit() {
+    if (!this.data.isCustom || !this.data.activity) return;
+    wx.navigateTo({ url: `/pages/activity/create?id=${this.data.activity._id}` });
+  },
+  handleDelete() {
+    if (!this.data.isCustom || !this.data.activity) return;
+    const { activity } = this.data;
+    const custom = wx.getStorageSync("customActivities") || [];
+    const nextCustom = custom.filter(item => item._id !== activity._id);
+    wx.setStorage({ key: "customActivities", data: nextCustom });
+
+    const signedMap = wx.getStorageSync("signedActivities") || {};
+    if (signedMap[activity._id]) {
+      delete signedMap[activity._id];
+      wx.setStorage({ key: "signedActivities", data: signedMap });
+    }
+
+    const recent = wx.getStorageSync("recentActivity");
+    if (recent && recent._id === activity._id) {
+      wx.removeStorage({ key: "recentActivity" });
+    }
+
+    wx.showToast({ title: "活动已删除", icon: "none" });
+    setTimeout(() => wx.navigateBack({ delta: 1 }), 600);
   },
   onShareAppMessage() {
     const { activity } = this.data;

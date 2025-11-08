@@ -1,15 +1,37 @@
 <view class="page">
-  <block wx:for="{{activities}}" wx:key="_id">
-    <view class="card" data-id="{{item._id}}" bindtap="handleOpen">
-      <view class="card-header">
-        <view class="title">{{item.title}}</view>
-        <view class="status {{item.isSigned ? 'signed' : 'open'}}">
-          {{item.isSigned ? "已报名" : "可报名"}}
+  <view class="search-bar">
+    <input
+      class="search-input"
+      placeholder="搜索活动..."
+      value="{{searchTerm}}"
+      bindinput="handleSearchInput"
+      confirm-type="search"
+    />
+    <button
+      wx:if="{{searchTerm}}"
+      class="search-clear"
+      bindtap="handleClearSearch"
+    >
+      清除
+    </button>
+  </view>
+
+  <view class="list">
+    <block wx:if="{{activities.length}}">
+      <block wx:for="{{activities}}" wx:key="_id">
+        <view class="card" data-id="{{item._id}}" bindtap="handleOpen">
+          <view class="card-header">
+            <view class="title">{{item.title}}</view>
+            <view class="status {{item.isSigned ? 'signed' : 'open'}}">
+              {{item.isSigned ? "已报名" : "可报名"}}
+            </view>
+          </view>
+          <view class="meta">时间：{{item.startAt}}</view>
+          <view class="meta">地点：{{item.venue}}</view>
+          <view class="meta">报名：{{item.signed}} / {{item.quota}}</view>
         </view>
-      </view>
-      <view class="meta">时间：{{item.startAt}}</view>
-      <view class="meta">地点：{{item.venue}}</view>
-      <view class="meta">报名：{{item.signed}} / {{item.quota}}</view>
-    </view>
-  </block>
+      </block>
+    </block>
+    <view wx:else class="empty">暂无符合条件的活动</view>
+  </view>
 </view>

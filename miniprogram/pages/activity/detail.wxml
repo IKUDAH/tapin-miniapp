@@ -33,4 +33,20 @@
   >
     {{isSigned ? "取消报名" : (activity.signed >= activity.quota ? "名额已满" : "立即报名")}}
   </button>
+
+  <button
+    wx:if="{{isCustom}}"
+    class="secondary"
+    bindtap="handleEdit"
+  >
+    编辑活动
+  </button>
+
+  <button
+    wx:if="{{isCustom}}"
+    class="danger"
+    bindtap="handleDelete"
+  >
+    删除活动
+  </button>
 </view>

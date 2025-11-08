@@ -1,5 +1,10 @@
 const { activityMap } = require("../../../utils/activity");
 
+const findActivityById = id => {
+  const custom = wx.getStorageSync("customActivities") || [];
+  return activityMap[id] || custom.find(item => item._id === id) || null;
+};
+
 Page({
   data: {
     summary: {
@@ -13,7 +18,7 @@ Page({
     const signedMap = wx.getStorageSync("signedActivities") || {};
     const ids = Object.keys(signedMap);
     const recent = ids
-      .map(id => activityMap[id])
+      .map(id => findActivityById(id))
       .filter(Boolean)
       .map(item => ({
         title: item.title,
