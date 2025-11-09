@@ -141,3 +141,23 @@
 .item.wait {
   border-left: 6rpx solid #f97316;
 }
+
+/* 备份操作样式 */
+.backup-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 16rpx;
+}
+
+.backup-actions .outline {
+  flex: 1;
+  border-radius: 999rpx;
+  padding: 18rpx 0;
+  font-size: 26rpx;
+}
+
+.hint {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #94a3b8;
+}

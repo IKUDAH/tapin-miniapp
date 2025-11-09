@@ -116,5 +116,49 @@ Page({
       title: nextAttended ? "已标记到场" : "已取消到场",
       icon: "none"
     });
+  },
+  handleBackupData() {
+    const payload = {
+      signedActivities: wx.getStorageSync("signedActivities") || {},
+      waitlistActivities: wx.getStorageSync("waitlistActivities") || {},
+      attendedActivities: wx.getStorageSync("attendedActivities") || {},
+      customActivities: wx.getStorageSync("customActivities") || []
+    };
+    wx.setClipboardData({
+      data: JSON.stringify(payload, null, 2),
+      success: () => wx.showToast({ title: "数据已复制", icon: "none" }),
+      fail: () => wx.showToast({ title: "复制失败", icon: "none" })
+    });
+  },
+  handleRestoreData() {
+    wx.showModal({
+      title: "恢复数据",
+      content: "请粘贴之前备份的 JSON 数据。",
+      editable: true,
+      placeholderText: "粘贴 JSON 字符串",
+      confirmText: "恢复",
+      success: res => {
+        if (!res.confirm || !res.content) return;
+        try {
+          const parsed = JSON.parse(res.content);
+          if (parsed.customActivities) {
+            wx.setStorageSync("customActivities", parsed.customActivities);
+          }
+          if (parsed.signedActivities) {
+            wx.setStorageSync("signedActivities", parsed.signedActivities);
+          }
+          if (parsed.waitlistActivities) {
+            wx.setStorageSync("waitlistActivities", parsed.waitlistActivities);
+          }
+          if (parsed.attendedActivities) {
+            wx.setStorageSync("attendedActivities", parsed.attendedActivities);
+          }
+          wx.showToast({ title: "恢复完成", icon: "none" });
+          this.onShow();
+        } catch (err) {
+          wx.showToast({ title: "数据格式错误", icon: "none" });
+        }
+      }
+    });
   }
 });

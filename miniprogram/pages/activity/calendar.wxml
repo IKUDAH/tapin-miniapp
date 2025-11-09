@@ -1,0 +1,51 @@
+<!--pages/activity/calendar.wxml-->
+<view class="calendar-page">
+  <view class="calendar-header">
+    <button class="nav" data-direction="prev" bindtap="handleChangeMonth">上一月</button>
+    <view class="month">{{monthLabel}}</view>
+    <button class="nav" data-direction="next" bindtap="handleChangeMonth">下一月</button>
+  </view>
+
+  <view class="weekdays">
+    <text>一</text>
+    <text>二</text>
+    <text>三</text>
+    <text>四</text>
+    <text>五</text>
+    <text class="weekend">六</text>
+    <text class="weekend">日</text>
+  </view>
+
+  <view class="calendar-grid">
+    <block wx:for="{{calendarDays}}" wx:key="key">
+      <view
+        class="cell {{item.hasActivity ? 'has-activity' : ''}} {{item.isToday ? 'today' : ''}} {{selectedDate === item.key ? 'selected' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="handleSelectDate"
+      >
+        {{item.label}}
+        <view wx:if="{{item.hasActivity}}" class="dot"></view>
+      </view>
+    </block>
+  </view>
+
+  <view class="list-section">
+    <view class="section-title">
+      {{selectedDate ? selectedDate : "请选择日期"}}
+    </view>
+    <block wx:if="{{activitiesForSelected.length}}">
+      <block wx:for="{{activitiesForSelected}}" wx:key="_id">
+        <view class="activity-card" data-id="{{item._id}}" bindtap="handleOpenDetail">
+          <view class="title">{{item.title}}</view>
+          <view class="meta">{{item.startAt}} ｜ {{item.venue}}</view>
+          <view class="meta">名额：{{item.quota > 0 ? item.signed + " / " + item.quota : item.signed + " / 无限制"}}</view>
+          <view class="meta">
+            状态：{{signedMap[item._id] ? "已报名" : (item.signed >= item.quota && item.quota > 0 ? "已满" : "可报名")}}
+          </view>
+        </view>
+      </block>
+      <button class="primary" bindtap="handleViewInList">在列表查看</button>
+    </block>
+    <view wx:else class="empty">该日期暂无活动</view>
+  </view>
+</view>

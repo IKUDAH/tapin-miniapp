@@ -4,91 +4,140 @@
   </block>
 
   <block wx:else>
-    <view class="search-bar">
-      <input
-        class="search-input"
-        placeholder="搜索活动..."
-        value="{{searchTerm}}"
-        bindinput="handleSearchInput"
-        confirm-type="search"
-      />
-      <button
-        wx:if="{{searchTerm}}"
-        class="search-clear"
-        bindtap="handleClearSearch"
-      >
-        清除
-      </button>
-    </view>
-
-    <view class="filters">
-      <button
-        class="filter {{filter === 'all' ? 'active' : ''}}"
-        data-value="all"
-        bindtap="handleFilterChange"
-      >
-        全部
-      </button>
-      <button
-        class="filter {{filter === 'signed' ? 'active' : ''}}"
-        data-value="signed"
-        bindtap="handleFilterChange"
-      >
-        已报名
-      </button>
-      <button
-        class="filter {{filter === 'waitlist' ? 'active' : ''}}"
-        data-value="waitlist"
-        bindtap="handleFilterChange"
-      >
-        候补
-      </button>
-      <button class="filter reset" bindtap="handleResetFilters">重置</button>
-    </view>
-
-    <view class="summary-bar">
-      <view class="summary-item">
-        <view class="summary-number">{{summary.total}}</view>
-        <view class="summary-label">即将进行</view>
-      </view>
-      <view class="summary-item">
-        <view class="summary-number">{{summary.signed}}</view>
-        <view class="summary-label">已报名</view>
-      </view>
-      <view class="summary-item">
-        <view class="summary-number">{{summary.waitlist}}</view>
-        <view class="summary-label">候补</view>
-      </view>
-    </view>
-
-    <view class="list">
-      <block wx:if="{{activities.length}}">
-        <block wx:for="{{activities}}" wx:key="_id">
-          <view class="card" data-id="{{item._id}}" bindtap="handleOpen">
-            <view class="card-header">
-              <view class="title">
-                {{item.title}}
-                <text wx:if="{{item.isCustom}}" class="badge custom">自建活动</text>
-                <text wx:if="{{item.isStartingSoon}}" class="badge soon">即将开始</text>
-              </view>
-              <view class="status {{item.isAttended ? 'attended' : (item.isSigned ? 'signed' : (item.isWaitlisted ? 'waitlist' : 'open'))}}">
-                {{item.isAttended ? "已到场" : (item.isSigned ? "已报名" : (item.isWaitlisted ? "候补中" : "可报名"))}}
-              </view>
-            </view>
-            <view class="meta">
-              时间：{{item.startAt && item.startAt !== '待定' ? item.startAt : '待定（稍后通知）'}}
-            </view>
-            <view class="meta">地点：{{item.venue}}</view>
-            <view class="meta">
-              报名：{{item.quota > 0 ? item.signed + " / " + item.quota : item.signed + " / 无限制"}}
-            </view>
-            <view class="meta">
-              费用：{{item.fee && item.fee !== '免费' ? item.fee : '免费'}}
-            </view>
+    <block wx:if="{{showSkeleton}}">
+      <view class="skeleton-list">
+        <block wx:for="{{[1,2,3]}}" wx:key="index">
+          <view class="skeleton-card">
+            <view class="skeleton-line title"></view>
+            <view class="skeleton-line"></view>
+            <view class="skeleton-line short"></view>
           </view>
         </block>
-      </block>
-      <view wx:else class="empty">暂无符合条件的活动</view>
-    </view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="search-bar">
+        <input
+          class="search-input"
+          placeholder="搜索活动..."
+          value="{{searchTerm}}"
+          bindinput="handleSearchInput"
+          confirm-type="search"
+        />
+        <button
+          wx:if="{{searchTerm}}"
+          class="search-clear"
+          bindtap="handleClearSearch"
+        >
+          清除
+        </button>
+      </view>
+
+      <view class="toolbar">
+        <button class="view-toggle" bindtap="handleSwitchView">
+          切换到{{viewMode === 'list' ? '日历视图' : '列表视图'}}
+        </button>
+      </view>
+
+      <view class="filters">
+        <button
+          class="filter {{filter === 'all' ? 'active' : ''}}"
+          data-value="all"
+          bindtap="handleFilterChange"
+        >
+          全部
+        </button>
+        <button
+          class="filter {{filter === 'signed' ? 'active' : ''}}"
+          data-value="signed"
+          bindtap="handleFilterChange"
+        >
+          已报名
+        </button>
+        <button
+          class="filter {{filter === 'waitlist' ? 'active' : ''}}"
+          data-value="waitlist"
+          bindtap="handleFilterChange"
+        >
+          候补
+        </button>
+        <button class="filter reset" bindtap="handleResetFilters">重置</button>
+      </view>
+
+      <view class="filters secondary">
+        <button
+          class="filter {{dateFilter === 'all' ? 'active' : ''}}"
+          data-value="all"
+          bindtap="handleDateFilterChange"
+        >
+          全部时间
+        </button>
+        <button
+          class="filter {{dateFilter === 'week' ? 'active' : ''}}"
+          data-value="week"
+          bindtap="handleDateFilterChange"
+        >
+          7 天内
+        </button>
+        <button
+          class="filter {{dateFilter === 'month' ? 'active' : ''}}"
+          data-value="month"
+          bindtap="handleDateFilterChange"
+        >
+          30 天内
+        </button>
+      </view>
+
+      <view wx:if="{{specificDate}}" class="filter-tip">
+        <text>已选择日期：{{specificDate}}</text>
+        <button class="link" bindtap="handleClearSpecificDate">清除日期</button>
+      </view>
+
+      <view class="summary-bar">
+        <view class="summary-item">
+          <view class="summary-number">{{summary.total}}</view>
+          <view class="summary-label">即将进行</view>
+        </view>
+        <view class="summary-item">
+          <view class="summary-number">{{summary.signed}}</view>
+          <view class="summary-label">已报名</view>
+        </view>
+        <view class="summary-item">
+          <view class="summary-number">{{summary.waitlist}}</view>
+          <view class="summary-label">候补</view>
+        </view>
+      </view>
+
+      <view class="list">
+        <block wx:if="{{activities.length}}">
+          <block wx:for="{{activities}}" wx:key="_id">
+            <view class="card" data-id="{{item._id}}" bindtap="handleOpen">
+              <view class="card-header">
+                <view class="title">
+                  {{item.title}}
+                  <text wx:if="{{item.isCustom}}" class="badge custom">自建活动</text>
+                  <text wx:if="{{item.isStartingSoon}}" class="badge soon">即将开始</text>
+                </view>
+                <view class="status {{item.isAttended ? 'attended' : (item.isSigned ? 'signed' : (item.isWaitlisted ? 'waitlist' : 'open'))}}">
+                  {{item.isAttended ? "已到场" : (item.isSigned ? "已报名" : (item.isWaitlisted ? "候补中" : "可报名"))}}
+                </view>
+              </view>
+              <view class="meta">
+                时间：{{item.startAt && item.startAt !== '待定' ? item.startAt : '待定（稍后通知）'}}
+              </view>
+              <view class="meta">地点：{{item.venue}}</view>
+              <view class="meta">
+                报名：{{item.quota > 0 ? item.signed + " / " + item.quota : item.signed + " / 无限制"}}
+              </view>
+              <view class="meta">
+                费用：{{item.fee && item.fee !== '免费' ? item.fee : '免费'}}
+              </view>
+            </view>
+          </block>
+        </block>
+        <view wx:else class="empty">暂无符合条件的活动</view>
+      </view>
+    </block>
   </block>
 </view>

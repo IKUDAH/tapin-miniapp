@@ -1,15 +1,22 @@
 <view class="poster-page" wx:if="{{activity}}">
-  <view class="poster-card">
-    <text class="poster-title">{{activity.title}}</text>
-    <text class="poster-meta">时间：{{activity.startAt || "待定"}}</text>
-    <text class="poster-meta">地点：{{activity.venue}}</text>
-    <text class="poster-meta">名额：{{activity.quota > 0 ? activity.quota : "无限制"}}</text>
-    <text class="poster-desc">{{activity.description}}</text>
-  </view>
+  <canvas
+    canvas-id="posterCanvas"
+    class="hidden-canvas"
+    style="width: 600px; height: 900px;"
+  ></canvas>
+
+  <image
+    wx:if="{{posterPath}}"
+    class="poster-preview"
+    src="{{posterPath}}"
+    mode="aspectFit"
+  />
+
+  <view wx:else class="poster-placeholder">海报生成中...</view>
 
   <view class="poster-actions">
     <button class="primary" bindtap="handleSavePoster">保存到相册</button>
-    <button class="outline" bindtap="handleShareImage">分享海报</button>
+    <button class="outline" bindtap="handleShareImage">预览海报</button>
     <button class="outline" bindtap="handleCopyText">复制活动信息</button>
     <button class="outline" open-type="share">转发好友</button>
   </view>

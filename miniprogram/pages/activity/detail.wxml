@@ -69,6 +69,13 @@
   </button>
 
   <button
+    class="outline"
+    bindtap="handleExportICS"
+  >
+    导出到日历
+  </button>
+
+  <button
     wx:if="{{activity.allowWaitlist && !isSigned}}"
     class="outline"
     bindtap="handleToggleWaitlist"

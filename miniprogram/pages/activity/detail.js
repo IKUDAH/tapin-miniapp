@@ -16,6 +16,13 @@ const formatCountdown = stamp => {
   return `即将开始 · ${hours} 小时 ${minutes} 分`;
 };
 
+const toICSDate = value => {
+  if (!value || value === "待定") return "";
+  const stamp = Date.parse(value.replace(/-/g, "/"));
+  if (Number.isNaN(stamp)) return "";
+  return new Date(stamp).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+};
+
 const formatActivity = activity => {
   if (!activity) return activity;
   const quota = Number(activity.quota) || 0;
@@ -226,6 +233,56 @@ Page({
     if (!this.data.activity) return;
     wx.navigateTo({
       url: `/pages/activity/poster?id=${this.data.activity._id}`
+    });
+  },
+  handleExportICS() {
+    const activity = this.data.activity;
+    if (!activity) return;
+    if (!activity.startAt || activity.startAt === "待定") {
+      wx.showToast({ title: "开始时间待定，无法导出", icon: "none" });
+      return;
+    }
+
+    const base = stripDerived(activity);
+    const dtStart = toICSDate(base.startAt);
+    const dtEnd = base.endAt && base.endAt !== "待定" ? toICSDate(base.endAt) : dtStart;
+    const uid = `${base._id}@tapin`;
+    const now = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//TapIn//Activity//CN",
+      "BEGIN:VEVENT",
+      `UID:${uid}`,
+      `DTSTAMP:${now}`,
+      `DTSTART:${dtStart}`,
+      `DTEND:${dtEnd}`,
+      `SUMMARY:${base.title}`,
+      `LOCATION:${base.venue}`,
+      `DESCRIPTION:${base.description}`,
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\n");
+
+    const fs = wx.getFileSystemManager();
+    const filePath = `${wx.env.USER_DATA_PATH}/tapin_${base._id}.ics`;
+
+    fs.writeFile({
+      filePath,
+      data: ics,
+      encoding: "utf8",
+      success: () => {
+        wx.openDocument({
+          filePath,
+          showMenu: true,
+          success: () => wx.showToast({ title: "已导出到日历", icon: "none" }),
+          fail: () => wx.showToast({ title: "打开日历失败", icon: "none" })
+        });
+      },
+      fail: () => {
+        wx.showToast({ title: "导出失败，请重试", icon: "none" });
+      }
     });
   },
   handleEdit() {
