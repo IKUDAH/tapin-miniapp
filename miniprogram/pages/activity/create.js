@@ -1,12 +1,49 @@
+const DEFAULT_DURATION_INDEX = 2;
+const durationOptions = [
+  { label: "1 小时", value: 1 },
+  { label: "1.5 小时", value: 1.5 },
+  { label: "2 小时", value: 2 },
+  { label: "3 小时", value: 3 },
+  { label: "4 小时", value: 4 },
+  { label: "6 小时", value: 6 },
+  { label: "8 小时", value: 8 },
+  { label: "10 小时", value: 10 },
+  { label: "12 小时", value: 12 }
+];
+
 const splitDateTime = val => {
   if (!val) return ["", ""];
   const [date, time = ""] = val.split(" ");
   return [date, time];
 };
 
-const combineDateTime = (date, time) => {
-  if (!date) return "";
-  return `${date} ${time || "00:00"}`;
+const formatNumber = num => String(num).padStart(2, "0");
+
+const formatDate = date => {
+  const y = date.getFullYear();
+  const m = formatNumber(date.getMonth() + 1);
+  const d = formatNumber(date.getDate());
+  return `${y}-${m}-${d}`;
+};
+
+const formatTime = date => {
+  const h = formatNumber(date.getHours());
+  const m = formatNumber(date.getMinutes());
+  return `${h}:${m}`;
+};
+
+const toTimestamp = (date, time) => {
+  if (!date || !time) return null;
+  const stamp = Date.parse(`${date} ${time}`.replace(/-/g, "/"));
+  return Number.isNaN(stamp) ? null : stamp;
+};
+
+const getWeekdayText = dateStr => {
+  if (!dateStr) return "";
+  const date = new Date(dateStr.replace(/-/g, "/"));
+  if (Number.isNaN(date.getTime())) return "";
+  const map = ["日", "一", "二", "三", "四", "五", "六"];
+  return `星期${map[date.getDay()]}`;
 };
 
 Page({
@@ -21,12 +58,18 @@ Page({
       allowWaitlist: false,
       description: ""
     },
-    editingId: "",
-    editingOriginal: null,
     startDate: "",
     startTime: "",
     endDate: "",
-    endTime: ""
+    endTime: "",
+    startWeekday: "",
+    endWeekday: "",
+    autoEndText: "",
+    autoEndWeekday: "",
+    customEndEnabled: false,
+    durationOptions,
+    durationIndex: DEFAULT_DURATION_INDEX,
+    today: formatDate(new Date())
   },
   onLoad(options) {
     const { id = "" } = options;
@@ -65,6 +108,58 @@ Page({
     } else {
       wx.setNavigationBarTitle({ title: "创建活动" });
     }
+    const [startDate, startTime] = splitDateTime(this.data.form.startAt);
+    let customEndEnabled = false;
+    let durationIndex = DEFAULT_DURATION_INDEX;
+    let autoEndText = "";
+    let endDate = "";
+    let endTime = "";
+
+    if (this.data.form.startAt) {
+      this.setData({ startDate, startTime });
+      if (this.data.form.endAt) {
+        const startStamp = toTimestamp(startDate, startTime);
+        const [endDateRaw, endTimeRaw] = splitDateTime(this.data.form.endAt);
+        const endStamp = toTimestamp(endDateRaw, endTimeRaw);
+        if (startStamp && endStamp) {
+          const diffHours = (endStamp - startStamp) / (60 * 60 * 1000);
+          const durationIdx = durationOptions.findIndex(
+            item =>
+              Math.abs(item.value - diffHours) < 0.01 &&
+              endDateRaw === startDate
+          );
+          if (durationIdx >= 0) {
+            durationIndex = durationIdx;
+            autoEndText = `${endDateRaw} ${endTimeRaw}`;
+          } else {
+            customEndEnabled = true;
+            endDate = endDateRaw;
+            endTime = endTimeRaw;
+          }
+        }
+      }
+    }
+
+    this.setData(
+      {
+        form,
+        startDate,
+        startTime,
+        customEndEnabled,
+        durationIndex,
+        endDate,
+        endTime,
+        autoEndText,
+        startWeekday: getWeekdayText(startDate),
+        endWeekday: getWeekdayText(endDate),
+        autoEndWeekday: autoEndText ? getWeekdayText(autoEndText.split(" ")[0]) : ""
+      },
+      () => {
+        if (form.startAt && !customEndEnabled) {
+          this.computeAutoEnd();
+        }
+      }
+    );
   },
   handleInput(e) {
     const { field } = e.currentTarget.dataset;
@@ -147,30 +242,162 @@ Page({
       }
     });
   },
-  handleDateChange(e) {
-    const { type } = e.currentTarget.dataset;
+  handleStartDateChange(e) {
     const value = e.detail.value;
-    if (type === "start") {
-      this.setData(
-        { startDate: value, "form.startAt": combineDateTime(value, this.data.startTime) }
-      );
+    const stamp = toTimestamp(value, this.data.startTime);
+    if (stamp && stamp < Date.now()) {
+      wx.showToast({ title: "开始时间需晚于当前", icon: "none" });
+      return;
+    }
+    this.setData({ startDate: value, startWeekday: getWeekdayText(value) }, () => this.updateStartAt());
+  },
+  handleStartTimeChange(e) {
+    if (!this.data.startDate) {
+      wx.showToast({ title: "请先选择开始日期", icon: "none" });
+      return;
+    }
+    const value = e.detail.value;
+    const stamp = toTimestamp(this.data.startDate, value);
+    if (stamp && stamp < Date.now()) {
+      wx.showToast({ title: "开始时间需晚于当前", icon: "none" });
+      return;
+    }
+    this.setData({ startTime: value }, () => this.updateStartAt());
+  },
+  handleDurationChange(e) {
+    const index = Number(e.detail.value || 0);
+    this.setData({ durationIndex: index }, () => {
+      if (!this.data.customEndEnabled) this.computeAutoEnd();
+    });
+  },
+  handleToggleCustomEnd(e) {
+    const enabled = !!e.detail.value;
+    if (enabled) {
+      const fallback = this.computeAutoEnd(true);
+      this.setData({
+        customEndEnabled: true,
+        endDate: fallback ? fallback.date : this.data.startDate,
+        endTime: fallback ? fallback.time : this.data.startTime,
+        endWeekday: fallback ? getWeekdayText(fallback.date) : getWeekdayText(this.data.startDate),
+        autoEndText: "",
+        autoEndWeekday: ""
+      });
     } else {
-      this.setData(
-        { endDate: value, "form.endAt": combineDateTime(value, this.data.endTime) }
-      );
+      this.setData({ customEndEnabled: false, endWeekday: "" }, () => this.computeAutoEnd());
     }
   },
-  handleTimeChange(e) {
-    const { type } = e.currentTarget.dataset;
+  handleEndDateChange(e) {
     const value = e.detail.value;
-    if (type === "start") {
-      this.setData(
-        { startTime: value, "form.startAt": combineDateTime(this.data.startDate, value) }
-      );
-    } else {
-      this.setData(
-        { endTime: value, "form.endAt": combineDateTime(this.data.endDate, value) }
-      );
+    const stamp = toTimestamp(value, this.data.endTime);
+    if (stamp && stamp < Date.now()) {
+      wx.showToast({ title: "结束时间需晚于当前", icon: "none" });
+      return;
     }
+    if (stamp && this.data.form.startAt) {
+      const startStamp = toTimestamp(this.data.startDate, this.data.startTime);
+      if (startStamp && stamp < startStamp) {
+        wx.showToast({ title: "结束时间需晚于开始", icon: "none" });
+        return;
+      }
+    }
+    this.setData({
+      endDate: value,
+      endWeekday: getWeekdayText(value),
+      "form.endAt": this.data.endTime ? `${value} ${this.data.endTime}` : this.data.form.endAt
+    });
+  },
+  handleEndTimeChange(e) {
+    if (!this.data.endDate) {
+      wx.showToast({ title: "请先选择结束日期", icon: "none" });
+      return;
+    }
+    const value = e.detail.value;
+    const stamp = toTimestamp(this.data.endDate, value);
+    if (stamp && stamp < Date.now()) {
+      wx.showToast({ title: "结束时间需晚于当前", icon: "none" });
+      return;
+    }
+    if (stamp && this.data.form.startAt) {
+      const startStamp = toTimestamp(this.data.startDate, this.data.startTime);
+      if (startStamp && stamp < startStamp) {
+        wx.showToast({ title: "结束时间需晚于开始时间", icon: "none" });
+        return;
+      }
+    }
+    this.setData({
+      endTime: value,
+      "form.endAt": `${this.data.endDate} ${value}`
+    });
+  },
+  updateStartAt() {
+    const { startDate, startTime } = this.data;
+    const stamp = toTimestamp(startDate, startTime);
+    if (!stamp) return;
+    this.setData({ "form.startAt": `${startDate} ${startTime}` });
+    if (this.data.customEndEnabled) {
+      const endStamp = toTimestamp(this.data.endDate, this.data.endTime);
+      if (!endStamp || endStamp <= stamp) {
+        const fallback = this.computeAutoEnd(true);
+        this.setData({
+          endDate: fallback.date,
+          endTime: fallback.time,
+          "form.endAt": `${fallback.date} ${fallback.time}`
+        });
+      }
+    } else {
+      this.computeAutoEnd();
+    }
+  },
+  computeAutoEnd(returnOnly = false) {
+    const stamp = toTimestamp(this.data.startDate, this.data.startTime);
+    if (!stamp) return null;
+    const hours = this.data.durationOptions[this.data.durationIndex].value;
+    const endStamp = stamp + hours * 60 * 60 * 1000;
+    const endDateObj = new Date(endStamp);
+    const date = formatDate(endDateObj);
+    const time = formatTime(endDateObj);
+    const weekday = getWeekdayText(date);
+    if (returnOnly) return { date, time };
+    this.setData({
+      autoEndText: `${date} ${time}`,
+      autoEndWeekday: weekday,
+      "form.endAt": `${date} ${time}`
+    });
+    return { date, time };
+  },
+  ensureEndAfterStart(startStamp) {
+    if (!startStamp) return;
+    const endStamp = toTimestamp(this.data.form.endAt);
+    if (endStamp && endStamp < startStamp) {
+      this.setData({
+        endDate: this.data.startDate,
+        endTime: this.data.startTime,
+        "form.endAt": this.data.form.startAt
+      });
+      wx.showToast({ title: "结束时间已同步到开始时间", icon: "none" });
+    }
+  },
+  validateEndStamp(stamp, previous) {
+    if (!stamp) return true;
+    const startStamp = toTimestamp(this.data.form.startAt);
+    if (startStamp && stamp < startStamp) {
+      wx.showToast({ title: "结束时间需晚于开始时间", icon: "none" });
+      if (typeof previous === "string") {
+        this.setData({ endTime: previous });
+      } else {
+        this.setData({ endDate: previous });
+      }
+      return false;
+    }
+    if (stamp < Date.now()) {
+      wx.showToast({ title: "结束时间需大于当前时间", icon: "none" });
+      if (typeof previous === "string") {
+        this.setData({ endTime: previous });
+      } else {
+        this.setData({ endDate: previous });
+      }
+      return false;
+    }
+    return true;
   }
 });

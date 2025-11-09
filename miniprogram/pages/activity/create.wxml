@@ -7,30 +7,65 @@
 
     <view class="field">
       <view class="label">开始日期</view>
-      <picker mode="date" value="{{startDate}}" data-type="start" bindchange="handleDateChange">
-        <view class="picker">{{startDate || "请选择开始日期"}}</view>
+      <picker mode="date" start="{{today}}" value="{{startDate}}" bindchange="handleStartDateChange">
+        <view class="picker">
+          {{startDate || "请选择开始日期"}}
+          <text wx:if="{{startWeekday}}"> · {{startWeekday}}</text>
+        </view>
       </picker>
     </view>
 
     <view class="field">
       <view class="label">开始时间</view>
-      <picker mode="time" value="{{startTime}}" data-type="start" bindchange="handleTimeChange">
+      <picker mode="time" value="{{startTime}}" bindchange="handleStartTimeChange">
         <view class="picker">{{startTime || "请选择开始时间"}}</view>
       </picker>
     </view>
 
     <view class="field">
-      <view class="label">结束日期</view>
-      <picker mode="date" value="{{endDate}}" data-type="end" bindchange="handleDateChange">
-        <view class="picker">{{endDate || "请选择结束日期"}}</view>
+      <view class="label">活动时长</view>
+      <picker
+        mode="selector"
+        range="{{durationOptions}}"
+        range-key="label"
+        value="{{durationIndex}}"
+        bindchange="handleDurationChange"
+      >
+        <view class="picker">{{durationOptions[durationIndex].label}}</view>
       </picker>
+      <view class="hint">默认 2 小时，可按需调整</view>
     </view>
 
-    <view class="field">
-      <view class="label">结束时间</view>
-      <picker mode="time" value="{{endTime}}" data-type="end" bindchange="handleTimeChange">
-        <view class="picker">{{endTime || "请选择结束时间"}}</view>
-      </picker>
+    <view class="field switch-row">
+      <view class="label">自定义结束时间</view>
+      <switch checked="{{customEndEnabled}}" bindchange="handleToggleCustomEnd" />
+    </view>
+
+    <view wx:if="{{customEndEnabled}}">
+      <view class="field">
+        <view class="label">结束日期</view>
+        <picker mode="date" start="{{today}}" value="{{endDate}}" bindchange="handleEndDateChange">
+          <view class="picker">
+            {{endDate || "请选择结束日期"}}
+            <text wx:if="{{endWeekday}}"> · {{endWeekday}}</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="label">结束时间</view>
+        <picker mode="time" value="{{endTime}}" bindchange="handleEndTimeChange">
+          <view class="picker">{{endTime || "请选择结束时间"}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view wx:else class="field readonly">
+      <view class="label">预计结束时间</view>
+      <view class="picker">
+        {{autoEndText || "请选择开始时间后自动计算"}}
+        <text wx:if="{{autoEndWeekday && autoEndText}}"> · {{autoEndWeekday}}</text>
+      </view>
     </view>
 
     <view class="field">
@@ -55,18 +90,6 @@
 
     <view class="field">
       <view class="label">活动说明</view>
-      <textarea
-        class="input textarea"
-        placeholder="填写活动详情、注意事项等"
-        value="{{form.description}}"
-        data-field="description"
-        bindinput="handleInput"
-        auto-height
-      />
-    </view>
-
-    <view class="field">
-      <view class="label">活动描述</view>
       <textarea
         class="textarea"
         value="{{form.description}}"
