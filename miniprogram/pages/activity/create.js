@@ -1,3 +1,14 @@
+const splitDateTime = val => {
+  if (!val) return ["", ""];
+  const [date, time = ""] = val.split(" ");
+  return [date, time];
+};
+
+const combineDateTime = (date, time) => {
+  if (!date) return "";
+  return `${date} ${time || "00:00"}`;
+};
+
 Page({
   data: {
     form: {
@@ -11,7 +22,11 @@ Page({
       description: ""
     },
     editingId: "",
-    editingOriginal: null
+    editingOriginal: null,
+    startDate: "",
+    startTime: "",
+    endDate: "",
+    endTime: ""
   },
   onLoad(options) {
     const { id = "" } = options;
@@ -36,6 +51,15 @@ Page({
           allowWaitlist: !!target.allowWaitlist,
           description: target.description === "暂无说明" ? "" : target.description
         }
+      });
+      const [startDate, startTime] = splitDateTime(form.startAt);
+      const [endDate, endTime] = splitDateTime(form.endAt);
+      this.setData({
+        form,
+        startDate,
+        startTime,
+        endDate,
+        endTime
       });
       wx.setNavigationBarTitle({ title: "编辑活动" });
     } else {
@@ -122,5 +146,31 @@ Page({
         setTimeout(() => wx.navigateBack({ delta: 1 }), 600);
       }
     });
+  },
+  handleDateChange(e) {
+    const { type } = e.currentTarget.dataset;
+    const value = e.detail.value;
+    if (type === "start") {
+      this.setData(
+        { startDate: value, "form.startAt": combineDateTime(value, this.data.startTime) }
+      );
+    } else {
+      this.setData(
+        { endDate: value, "form.endAt": combineDateTime(value, this.data.endTime) }
+      );
+    }
+  },
+  handleTimeChange(e) {
+    const { type } = e.currentTarget.dataset;
+    const value = e.detail.value;
+    if (type === "start") {
+      this.setData(
+        { startTime: value, "form.startAt": combineDateTime(this.data.startDate, value) }
+      );
+    } else {
+      this.setData(
+        { endTime: value, "form.endAt": combineDateTime(this.data.endDate, value) }
+      );
+    }
   }
 });

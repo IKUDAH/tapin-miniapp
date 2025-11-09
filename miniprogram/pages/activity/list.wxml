@@ -136,7 +136,14 @@
             </view>
           </block>
         </block>
-        <view wx:else class="empty">暂无符合条件的活动</view>
+        <view wx:else class="empty-state">
+          <text class="empty-title">暂无符合条件的活动</text>
+          <text class="empty-sub">尝试调整筛选或创建一场新活动。</text>
+          <view class="empty-actions">
+            <button class="outline" bindtap="handleResetFilters">重置筛选</button>
+            <button class="primary" bindtap="handleGoCreate">新建活动</button>
+          </view>
+        </view>
       </view>
     </block>
   </block>

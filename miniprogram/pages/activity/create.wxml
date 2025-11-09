@@ -6,16 +6,30 @@
     </view>
 
     <view class="field">
+      <view class="label">开始日期</view>
+      <picker mode="date" value="{{startDate}}" data-type="start" bindchange="handleDateChange">
+        <view class="picker">{{startDate || "请选择开始日期"}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
       <view class="label">开始时间</view>
-      <picker mode="datetime" value="{{form.startAt}}" data-field="startAt" bindchange="handlePicker">
-        <view class="picker">{{form.startAt || "请选择开始时间"}}</view>
+      <picker mode="time" value="{{startTime}}" data-type="start" bindchange="handleTimeChange">
+        <view class="picker">{{startTime || "请选择开始时间"}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="label">结束日期</view>
+      <picker mode="date" value="{{endDate}}" data-type="end" bindchange="handleDateChange">
+        <view class="picker">{{endDate || "请选择结束日期"}}</view>
       </picker>
     </view>
 
     <view class="field">
       <view class="label">结束时间</view>
-      <picker mode="datetime" value="{{form.endAt}}" data-field="endAt" bindchange="handlePicker">
-        <view class="picker">{{form.endAt || "请选择结束时间"}}</view>
+      <picker mode="time" value="{{endTime}}" data-type="end" bindchange="handleTimeChange">
+        <view class="picker">{{endTime || "请选择结束时间"}}</view>
       </picker>
     </view>
 

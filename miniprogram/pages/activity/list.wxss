@@ -218,3 +218,44 @@
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+.empty-state {
+  padding: 120rpx 40rpx;
+  background: #f8fafc;
+  border-radius: 32rpx;
+  text-align: center;
+  color: #475569;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.empty-sub {
+  font-size: 26rpx;
+  color: #64748b;
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 24rpx;
+}
+
+.empty-actions .outline,
+.empty-actions .primary {
+  flex: 0 0 auto;
+  padding: 18rpx 36rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+}
+
+.empty-actions .primary {
+  background: #0f172a;
+  color: #ffffff;
+}

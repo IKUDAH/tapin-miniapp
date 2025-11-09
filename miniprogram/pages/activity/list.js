@@ -224,5 +224,8 @@ Page({
       wx.setStorage({ key: "recentActivity", data: { ...activity } });
     }
     wx.navigateTo({ url: `/pages/activity/detail?id=${id}` });
+  },
+  handleGoCreate() {
+    wx.navigateTo({ url: "/pages/activity/create" });
   }
 });
