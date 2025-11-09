@@ -4,6 +4,7 @@
     "pages/activity/list",
     "pages/activity/detail",
     "pages/activity/create",
+    "pages/activity/poster",
     "pages/team/home",
     "pages/me/home"
   ],

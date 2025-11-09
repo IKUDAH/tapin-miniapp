@@ -1,94 +1,231 @@
 // detail.js - 活动详情页面逻辑
 
-const { activityMap } = require("../../utils/activity");
+const { getActivityById } = require("../../utils/activity");
 
-const findActivityById = id => {
-  if (!id) return null;
-  const custom = wx.getStorageSync("customActivities") || [];
-  return activityMap[id] || custom.find(item => item._id === id) || null;
+const parseStart = val => {
+  if (!val || val === "待定") return Infinity;
+  const stamp = Date.parse(val.replace(/-/g, "/"));
+  return Number.isNaN(stamp) ? Infinity : stamp;
+};
+
+const formatCountdown = stamp => {
+  const diff = stamp - Date.now();
+  if (diff <= 0) return "活动已开始";
+  const hours = Math.floor(diff / (60 * 60 * 1000));
+  const minutes = Math.floor((diff % (60 * 60 * 1000)) / (60 * 1000));
+  return `即将开始 · ${hours} 小时 ${minutes} 分`;
+};
+
+const formatActivity = activity => {
+  if (!activity) return activity;
+  const quota = Number(activity.quota) || 0;
+  const signed = Number(activity.signed) || 0;
+  const remaining = quota > 0 ? Math.max(0, quota - signed) : 0;
+  let remainingStatus = "enough";
+  if (quota > 0) {
+    if (remaining === 0) remainingStatus = "full";
+    else if (remaining <= 3) remainingStatus = "low";
+  }
+  const startStamp = parseStart(activity.startAt);
+  return { ...activity, remaining, remainingStatus, startStamp };
+};
+
+const stripDerived = activity => {
+  if (!activity) return activity;
+  const { remaining, remainingStatus, startStamp, ...rest } = activity;
+  return rest;
 };
 
 Page({
   data: {
     activity: null,
     isSigned: false,
-    isCustom: false
+    isCustom: false,
+    isWaitlisted: false,
+    isAttended: false,
+    countdownText: ""
   },
   onLoad(options) {
     const { id = "" } = options;
-    const activity = findActivityById(id);
+    const activity = getActivityById(id);
     if (!activity) {
       wx.showToast({ title: "活动不存在", icon: "none" });
       setTimeout(() => wx.navigateBack({ delta: 1 }), 600);
       return;
     }
     const signedMap = wx.getStorageSync("signedActivities") || {};
+    const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
+    const attendedMap = wx.getStorageSync("attendedActivities") || {};
     const custom = wx.getStorageSync("customActivities") || [];
     const isCustom = custom.some(item => item._id === id);
     this.setData({
-      activity: { ...activity },
+      activity: formatActivity({ ...activity }),
       isSigned: !!signedMap[id],
+      isWaitlisted: !!waitlistMap[id],
+      isAttended: !!attendedMap[id],
       isCustom
     });
     wx.setNavigationBarTitle({ title: activity.title });
+    this.bootstrapCountdown(formatActivity({ ...activity }));
   },
   onShow() {
     const currentId = this.data.activity ? this.data.activity._id : "";
-    const recent = wx.getStorageSync("recentActivity");
+    const recent = stripDerived(wx.getStorageSync("recentActivity"));
     const targetId = currentId || (recent && recent._id) || "";
     if (!targetId) return;
 
-    const mapped = findActivityById(targetId) || recent;
+    const mapped = getActivityById(targetId) || recent;
     if (!mapped) return;
 
     const signedMap = wx.getStorageSync("signedActivities") || {};
+    const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
+    const attendedMap = wx.getStorageSync("attendedActivities") || {};
     const custom = wx.getStorageSync("customActivities") || [];
     const isCustom = custom.some(item => item._id === targetId);
 
     this.setData({
-      activity: { ...mapped },
+      activity: formatActivity({ ...mapped }),
       isSigned: !!signedMap[targetId],
+      isWaitlisted: !!waitlistMap[targetId],
+      isAttended: !!attendedMap[targetId],
       isCustom
     });
     wx.setNavigationBarTitle({ title: mapped.title });
+    this.bootstrapCountdown(formatActivity({ ...mapped }));
+  },
+  onUnload() {
+    this.clearCountdown();
+  },
+  onHide() {
+    this.clearCountdown();
+  },
+  bootstrapCountdown(activity) {
+    this.clearCountdown();
+    if (!activity) return;
+    const { startStamp } = activity;
+    if (startStamp === Infinity) {
+      this.setData({ countdownText: "" });
+      return;
+    }
+    const diff = startStamp - Date.now();
+    if (diff > 24 * 60 * 60 * 1000) {
+      this.setData({ countdownText: "" });
+      return;
+    }
+    this.setData({ countdownText: formatCountdown(startStamp) });
+    this.countdownTimer = setInterval(() => {
+      const text = formatCountdown(startStamp);
+      this.setData({ countdownText: text });
+      if (text === "活动已开始") {
+        this.clearCountdown();
+      }
+    }, 60000);
+  },
+  clearCountdown() {
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
+    }
   },
   handleToggleSignup() {
     const activity = this.data.activity;
     if (!activity) return;
 
-    if (!this.data.isSigned && activity.signed >= activity.quota) {
+    if (!this.data.isSigned && activity.signed >= activity.quota && activity.quota > 0) {
       wx.showToast({ title: "名额已满，无法报名", icon: "none" });
       return;
     }
 
     const { isSigned } = this.data;
-    const nextSigned = Math.max(0, Math.min(activity.quota, activity.signed + (isSigned ? -1 : 1)));
-    const updatedActivity = { ...activity, signed: nextSigned };
-    const signedMap = wx.getStorageSync("signedActivities") || {};
-
-    if (isSigned) {
-      delete signedMap[activity._id];
-    } else {
-      signedMap[activity._id] = true;
-    }
-
+    const base = stripDerived(activity);
+    const nextSigned = isSigned ? Math.max(0, base.signed - 1) : base.signed + 1;
+    const updatedBase = { ...base, signed: nextSigned };
+    const formatted = formatActivity(updatedBase);
     this.setData({
       isSigned: !isSigned,
-      activity: updatedActivity
+      isWaitlisted: false,
+      activity: formatted
     });
+    this.bootstrapCountdown(formatted);
+
+    const signedMap = wx.getStorageSync("signedActivities") || {};
+    const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
+
+    if (isSigned) {
+      delete signedMap[base._id];
+    } else {
+      signedMap[base._id] = true;
+      if (waitlistMap[base._id]) {
+        delete waitlistMap[base._id];
+      }
+    }
 
     wx.setStorage({ key: "signedActivities", data: signedMap });
-    wx.setStorage({ key: "recentActivity", data: updatedActivity });
+    wx.setStorage({ key: "waitlistActivities", data: waitlistMap });
+    wx.setStorage({ key: "recentActivity", data: updatedBase });
 
     if (this.data.isCustom) {
       const custom = wx.getStorageSync("customActivities") || [];
-      const nextCustom = custom.map(item => (item._id === activity._id ? updatedActivity : item));
+      const nextCustom = custom.map(item => (item._id === base._id ? updatedBase : item));
       wx.setStorage({ key: "customActivities", data: nextCustom });
     }
 
     wx.showToast({
       title: isSigned ? "取消报名占位" : "报名成功占位",
       icon: "none"
+    });
+  },
+  handleToggleWaitlist() {
+    const activity = this.data.activity;
+    if (!activity || !activity.allowWaitlist || this.data.isSigned) return;
+
+    const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
+    const isWaitlisted = this.data.isWaitlisted;
+    const base = stripDerived(activity);
+
+    if (isWaitlisted) {
+      delete waitlistMap[base._id];
+    } else {
+      waitlistMap[base._id] = true;
+    }
+
+    this.setData({ isWaitlisted: !isWaitlisted });
+    wx.setStorage({ key: "waitlistActivities", data: waitlistMap });
+
+    wx.showToast({
+      title: isWaitlisted ? "已退出候补" : "已加入候补",
+      icon: "none"
+    });
+  },
+  handleToggleAttend() {
+    const activity = this.data.activity;
+    if (!activity || !this.data.isSigned) {
+      wx.showToast({ title: "仅已报名用户可标记到场", icon: "none" });
+      return;
+    }
+    const attendedMap = wx.getStorageSync("attendedActivities") || {};
+    const base = stripDerived(activity);
+    const nextAttended = !attendedMap[base._id];
+
+    if (nextAttended) {
+      attendedMap[base._id] = true;
+    } else {
+      delete attendedMap[base._id];
+    }
+    wx.setStorage({ key: "attendedActivities", data: attendedMap });
+
+    const recent = wx.getStorageSync("recentActivity");
+    if (recent && recent._id === base._id) {
+      wx.setStorage({ key: "recentActivity", data: { ...recent, attended: nextAttended } });
+    }
+
+    this.setData({ isAttended: nextAttended });
+    wx.showToast({ title: nextAttended ? "已标记到场" : "已取消到场", icon: "none" });
+  },
+  handleGeneratePoster() {
+    if (!this.data.activity) return;
+    wx.navigateTo({
+      url: `/pages/activity/poster?id=${this.data.activity._id}`
     });
   },
   handleEdit() {
@@ -98,23 +235,40 @@ Page({
   handleDelete() {
     if (!this.data.isCustom || !this.data.activity) return;
     const { activity } = this.data;
-    const custom = wx.getStorageSync("customActivities") || [];
-    const nextCustom = custom.filter(item => item._id !== activity._id);
-    wx.setStorage({ key: "customActivities", data: nextCustom });
 
-    const signedMap = wx.getStorageSync("signedActivities") || {};
-    if (signedMap[activity._id]) {
-      delete signedMap[activity._id];
-      wx.setStorage({ key: "signedActivities", data: signedMap });
-    }
+    wx.showModal({
+      title: "删除确认",
+      content: `确定删除「${activity.title}」吗？`,
+      confirmText: "删除",
+      confirmColor: "#ef4444",
+      success: res => {
+        if (!res.confirm) return;
 
-    const recent = wx.getStorageSync("recentActivity");
-    if (recent && recent._id === activity._id) {
-      wx.removeStorage({ key: "recentActivity" });
-    }
+        const custom = wx.getStorageSync("customActivities") || [];
+        const nextCustom = custom.filter(item => item._id !== activity._id);
+        wx.setStorage({ key: "customActivities", data: nextCustom });
 
-    wx.showToast({ title: "活动已删除", icon: "none" });
-    setTimeout(() => wx.navigateBack({ delta: 1 }), 600);
+        const signedMap = wx.getStorageSync("signedActivities") || {};
+        if (signedMap[activity._id]) {
+          delete signedMap[activity._id];
+          wx.setStorage({ key: "signedActivities", data: signedMap });
+        }
+
+        const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
+        if (waitlistMap[activity._id]) {
+          delete waitlistMap[activity._id];
+          wx.setStorage({ key: "waitlistActivities", data: waitlistMap });
+        }
+
+        const recent = wx.getStorageSync("recentActivity");
+        if (recent && recent._id === activity._id) {
+          wx.removeStorage({ key: "recentActivity" });
+        }
+
+        wx.showToast({ title: "活动已删除", icon: "none" });
+        setTimeout(() => wx.navigateBack({ delta: 1 }), 600);
+      }
+    });
   },
   onShareAppMessage() {
     const { activity } = this.data;

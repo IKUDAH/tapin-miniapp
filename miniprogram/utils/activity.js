@@ -34,4 +34,10 @@ const activityMap = activities.reduce((acc, item) => {
   return acc;
 }, {});
 
-module.exports = { activities, activityMap };
+const getActivityById = id => {
+  if (!id) return null;
+  const custom = wx.getStorageSync("customActivities") || [];
+  return activityMap[id] || custom.find(item => item._id === id) || null;
+};
+
+module.exports = { activities, activityMap, getActivityById };

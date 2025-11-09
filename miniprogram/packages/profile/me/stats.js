@@ -12,26 +12,55 @@ Page({
       totalAttended: 0,
       attendanceRate: "0%"
     },
-    recent: []
+    signedList: [],
+    waitlist: []
   },
   onShow() {
     const signedMap = wx.getStorageSync("signedActivities") || {};
-    const ids = Object.keys(signedMap);
-    const recent = ids
+    const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
+    const attendedMap = wx.getStorageSync("attendedActivities") || {};
+
+    const signedIds = Object.keys(signedMap);
+    const waitlistIds = Object.keys(waitlistMap);
+
+    const signedList = signedIds
+      .map(id => findActivityById(id))
+      .filter(Boolean)
+      .map(item => {
+        const attended = !!attendedMap[item._id];
+        return {
+          title: item.title,
+          status: attended ? "已报名｜已到场" : "已报名",
+          date: item.startAt,
+          id: item._id,
+          attended
+        };
+      });
+
+    const waitlist = waitlistIds
+      .filter(id => !signedMap[id])
       .map(id => findActivityById(id))
       .filter(Boolean)
       .map(item => ({
         title: item.title,
-        status: "已报名",
+        status: "候补中",
         date: item.startAt,
         id: item._id
       }));
+
+    const totalAttended = signedList.filter(item => item.attended).length;
+    const attendanceRate = signedList.length
+      ? `${Math.round((totalAttended / signedList.length) * 100)}%`
+      : "0%";
+
     this.setData({
-      recent,
+      signedList,
+      waitlist,
       summary: {
-        totalSignups: recent.length,
-        totalAttended: 0,
-        attendanceRate: "0%"
+        totalSignups: signedList.length,
+        totalAttended,
+        attendanceRate,
+        waitlistCount: waitlist.length
       }
     });
   },
@@ -43,5 +72,49 @@ Page({
     if (id) {
       wx.navigateTo({ url: `/pages/activity/detail?id=${id}` });
     }
+  },
+  handleToggleAttend(e) {
+    const { id } = e.currentTarget.dataset;
+    if (!id) return;
+
+    const attendedMap = wx.getStorageSync("attendedActivities") || {};
+    const nextAttended = !attendedMap[id];
+
+    if (nextAttended) {
+      attendedMap[id] = true;
+    } else {
+      delete attendedMap[id];
+    }
+    wx.setStorage({ key: "attendedActivities", data: attendedMap });
+
+    const signedList = this.data.signedList.map(item =>
+      item.id === id
+        ? {
+            ...item,
+            attended: nextAttended,
+            status: nextAttended ? "已报名｜已到场" : "已报名"
+          }
+        : item
+    );
+
+    const totalAttended = signedList.filter(item => item.attended).length;
+    const attendanceRate = signedList.length
+      ? `${Math.round((totalAttended / signedList.length) * 100)}%`
+      : "0%";
+
+    this.setData({
+      signedList,
+      summary: {
+        ...this.data.summary,
+        totalSignups: signedList.length,
+        totalAttended,
+        attendanceRate
+      }
+    });
+
+    wx.showToast({
+      title: nextAttended ? "已标记到场" : "已取消到场",
+      icon: "none"
+    });
   }
 });

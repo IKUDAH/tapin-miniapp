@@ -105,6 +105,16 @@
   font-size: 32rpx;
 }
 
+.outline {
+  margin-top: 16rpx;
+  background-color: transparent;
+  color: #1d4ed8;
+  border-radius: 999rpx;
+  border: 2rpx solid #1d4ed8;
+  padding: 24rpx 0;
+  font-size: 32rpx;
+}
+
 .header {
     font-size: 24px;
     font-weight: bold;
@@ -142,4 +152,46 @@
     border-radius: 4px;
     padding: 10px;
     text-align: center;
+}
+
+.notice {
+  margin-top: 16rpx;
+  padding: 20rpx 28rpx;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.waitlist-banner {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.remaining {
+  font-weight: 600;
+}
+
+.remaining.enough {
+  color: #15803d;
+}
+
+.remaining.low {
+  color: #b45309;
+}
+
+.remaining.full {
+  color: #b91c1c;
+}
+
+.countdown {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.fee.free {
+  color: #059669;
+}
+
+.fee.paid {
+  color: #b91c1c;
 }

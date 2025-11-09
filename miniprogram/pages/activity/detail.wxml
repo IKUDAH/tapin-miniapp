@@ -1,7 +1,12 @@
 <view class="page">
   <view class="card hero">
     <view class="title">{{activity.title}}</view>
-    <view class="meta">时间：{{activity.startAt}} 至 {{activity.endAt}}</view>
+    <view wx:if="{{!activity.startAt || activity.startAt === '待定'}}" class="meta">
+      时间：待定（稍后通知）
+    </view>
+    <view wx:else class="meta">
+      时间：{{activity.startAt}} 至 {{activity.endAt}}
+    </view>
     <view class="meta">地点：{{activity.venue}}</view>
     <view class="meta">主办：{{activity.host}}</view>
   </view>
@@ -9,15 +14,25 @@
   <view class="card info">
     <view class="row">
       <view class="label">报名情况</view>
-      <view class="value">{{activity.signed}} / {{activity.quota}}</view>
+      <view class="value">
+        {{activity.quota > 0 ? activity.signed + " / " + activity.quota : activity.signed + " / 无限制"}}
+      </view>
     </view>
     <view class="row">
       <view class="label">费用</view>
-      <view class="value">{{activity.fee || "免费"}}</view>
+      <view class="value fee {{activity.fee && activity.fee !== '免费' ? 'paid' : 'free'}}">
+        {{activity.fee && activity.fee !== '免费' ? activity.fee + "（现场支付）" : "免费入场"}}
+      </view>
     </view>
     <view class="row">
       <view class="label">候补报名</view>
       <view class="value">{{activity.allowWaitlist ? "支持" : "不支持"}}</view>
+    </view>
+    <view class="row">
+      <view class="label">剩余名额</view>
+      <view class="value remaining {{activity.remainingStatus}}">
+        {{activity.quota > 0 ? activity.remaining : "无限制"}}
+      </view>
     </view>
   </view>
 
@@ -32,6 +47,34 @@
     disabled="{{!isSigned && activity.signed >= activity.quota}}"
   >
     {{isSigned ? "取消报名" : (activity.signed >= activity.quota ? "名额已满" : "立即报名")}}
+  </button>
+
+  <view wx:if="{{isWaitlisted}}" class="notice waitlist-banner">
+    你已加入候补名单，若有空缺将第一时间通知。
+  </view>
+
+  <button
+    class="outline"
+    bindtap="handleToggleAttend"
+    wx:if="{{isSigned}}"
+  >
+    {{isAttended ? "取消到场" : "标记到场"}}
+  </button>
+
+  <button
+    class="outline"
+    bindtap="handleGeneratePoster"
+  >
+    生成分享海报
+  </button>
+
+  <button
+    wx:if="{{activity.allowWaitlist && !isSigned}}"
+    class="outline"
+    bindtap="handleToggleWaitlist"
+    disabled="{{isSigned}}"
+  >
+    {{isWaitlisted ? "退出候补" : (activity.signed >= activity.quota ? "加入候补" : "加入候补")}}
   </button>
 
   <button
@@ -49,4 +92,22 @@
   >
     删除活动
   </button>
+
+  <view
+    wx:if="{{activity.quota > 0 && activity.remaining > 0 && activity.remaining <= 3}}"
+    class="notice warning"
+  >
+    名额紧张，仅剩 {{activity.remaining}} 个名额，请尽快确认。
+  </view>
+
+  <view
+    wx:if="{{isSigned && isAttended}}"
+    class="notice success"
+  >
+    已标记到场，感谢参与！
+  </view>
+
+  <view wx:if="{{countdownText}}" class="notice countdown">
+    {{countdownText}}
+  </view>
 </view>

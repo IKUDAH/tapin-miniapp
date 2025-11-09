@@ -33,4 +33,44 @@
     </block>
     <view wx:else class="empty">暂无报名记录</view>
   </view>
+
+  <view class="section">
+    <view class="section-title">我的报名</view>
+    <block wx:if="{{signedList.length}}">
+      <block wx:for="{{signedList}}" wx:key="id">
+        <view class="card item" data-id="{{item.id}}" bindtap="handleOpen">
+          <view class="item-content">
+            <view class="item-title">{{item.title}}</view>
+            <view class="item-meta">{{item.date}} ｜ {{item.status}}</view>
+          </view>
+          <button
+            class="small-button"
+            data-id="{{item.id}}"
+            catchtap="handleToggleAttend"
+          >
+            {{item.attended ? "取消到场" : "标记到场"}}
+          </button>
+        </view>
+      </block>
+    </block>
+    <view wx:else class="empty">暂无报名记录</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">候补名单</view>
+    <block wx:if="{{waitlist.length}}">
+      <block wx:for="{{waitlist}}" wx:key="id">
+        <view class="card item wait" data-id="{{item.id}}" bindtap="handleOpen">
+          <view class="item-title">{{item.title}}</view>
+          <view class="item-meta">{{item.date}} ｜ {{item.status}}</view>
+        </view>
+      </block>
+    </block>
+    <view wx:else class="empty">暂无候补记录</view>
+  </view>
+
+  <view class="summary-item">
+    <view class="number">{{summary.waitlistCount || 0}}</view>
+    <view class="label">候补中</view>
+  </view>
 </view>

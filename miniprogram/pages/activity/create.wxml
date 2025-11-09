@@ -50,6 +50,19 @@
         auto-height
       />
     </view>
+
+    <view class="field">
+      <view class="label">活动描述</view>
+      <textarea
+        class="textarea"
+        value="{{form.description}}"
+        placeholder="简要介绍活动亮点，未填写将默认显示「暂无说明」"
+        data-field="description"
+        bindinput="handleInput"
+        maxlength="300"
+      />
+      <view class="hint">建议说明活动亮点与准备事项，提升报名率</view>
+    </view>
   </view>
 
   <button class="primary" bindtap="handleSubmit">

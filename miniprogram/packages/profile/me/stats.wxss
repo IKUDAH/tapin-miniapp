@@ -97,8 +97,23 @@
 /* 项目样式 */
 .item {
   display: flex;
-  flex-direction: column;
-  gap: 12rpx;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.small-button {
+  padding: 10rpx 24rpx;
+  font-size: 24rpx;
+  color: #ffffff;
+  background: #1d4ed8;
+  border-radius: 999rpx;
+  line-height: 1.4;
 }
 
 /* 项目标题样式 */
@@ -120,4 +135,9 @@
   color: #9ca3af;
   text-align: center;
   padding: 32rpx 0;
+}
+
+/* 项目等待样式 */
+.item.wait {
+  border-left: 6rpx solid #f97316;
 }
