@@ -43,6 +43,11 @@ const stripDerived = activity => {
   return rest;
 };
 
+const getUserTeams = () => {
+  const data = wx.getStorageSync("myTeams");
+  return Array.isArray(data) ? data.map(item => item.id) : [];
+};
+
 Page({
   data: {
     activity: null,
@@ -50,7 +55,8 @@ Page({
     isCustom: false,
     isWaitlisted: false,
     isAttended: false,
-    countdownText: ""
+    countdownText: "",
+    teamAllowed: true
   },
   onLoad(options) {
     const { id = "" } = options;
@@ -65,12 +71,17 @@ Page({
     const attendedMap = wx.getStorageSync("attendedActivities") || {};
     const custom = wx.getStorageSync("customActivities") || [];
     const isCustom = custom.some(item => item._id === id);
+    const userTeams = getUserTeams();
+    const visibility = activity.visibility || "public";
+    const teamAllowed =
+      visibility !== "team_only" || userTeams.includes(activity.teamId || "");
     this.setData({
       activity: formatActivity({ ...activity }),
       isSigned: !!signedMap[id],
       isWaitlisted: !!waitlistMap[id],
       isAttended: !!attendedMap[id],
-      isCustom
+      isCustom,
+      teamAllowed
     });
     wx.setNavigationBarTitle({ title: activity.title });
     this.bootstrapCountdown(formatActivity({ ...activity }));

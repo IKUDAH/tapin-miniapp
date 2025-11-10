@@ -27,7 +27,12 @@ const activities = [
     host: "TapIn FC",
     status: "open"
   }
-];
+].map(item => ({
+  visibility: "public",
+  teamId: "",
+  teamName: "",
+  ...item
+}));
 
 const activityMap = activities.reduce((acc, item) => {
   acc[item._id] = item;

@@ -100,6 +100,36 @@
       />
       <view class="hint">建议说明活动亮点与准备事项，提升报名率</view>
     </view>
+
+    <view class="field">
+      <view class="label">报名可见范围</view>
+      <radio-group class="visibility-group" bindchange="handleVisibilityChange">
+        <label class="radio-item">
+          <radio value="public" checked="{{visibility === 'public'}}" />公开报名
+        </label>
+        <label class="radio-item">
+          <radio value="team_only" checked="{{visibility === 'team_only'}}" />仅球队队员
+        </label>
+      </radio-group>
+      <view class="hint">公开活动任何人可报名；仅队员可见需先创建球队并邀请队员。</view>
+    </view>
+
+    <view wx:if="{{visibility === 'team_only'}}" class="field">
+      <view class="label">可报名球队</view>
+      <picker
+        mode="selector"
+        range="{{availableTeams}}"
+        range-key="name"
+        bindchange="handleTeamPick"
+      >
+        <view class="picker">
+          {{selectedTeamName || "请选择可报名的球队"}}
+        </view>
+      </picker>
+      <view wx:if="{{!availableTeams.length}}" class="hint warning">
+        暂无球队数据，请先添加球队或改为公开报名。
+      </view>
+    </view>
   </view>
 
   <button class="primary" bindtap="handleSubmit">

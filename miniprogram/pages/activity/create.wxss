@@ -48,3 +48,21 @@
   padding: 24rpx 0;
   font-size: 32rpx;
 }
+
+.visibility-group {
+  display: flex;
+  gap: 32rpx;
+  padding: 12rpx 0;
+}
+
+.radio-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  font-size: 28rpx;
+  color: #0f172a;
+}
+
+.hint.warning {
+  color: #b91c1c;
+}

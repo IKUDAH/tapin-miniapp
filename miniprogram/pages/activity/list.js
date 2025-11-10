@@ -7,6 +7,11 @@ const getCustomActivities = () => {
   const data = wx.getStorageSync("customActivities");
   return Array.isArray(data) ? data : [];
 };
+const getUserTeams = () => {
+  const data = wx.getStorageSync("myTeams");
+  if (!Array.isArray(data)) return [];
+  return data.map(item => item.id);
+};
 
 const parseStart = val => {
   if (!val || val === "待定") return Infinity;
@@ -152,21 +157,28 @@ Page({
         }))
       : activitySeeds;
 
+    const userTeams = getUserTeams();
     const merged = [
       ...custom.map(item => ({ ...item, isCustom: true })),
       ...seeds.map(item => ({ ...item, isCustom: false }))
     ]
       .map(item => {
         const startStamp = parseStart(item.startAt);
+        const visibility = item.visibility || "public";
+        const teamAllowed = visibility === "team_only" ? userTeams.includes(item.teamId) : true;
         return {
           ...item,
+          isCustom: !!item.isCustom,
+          isTeamOnly: visibility === "team_only",
+          teamAllowed,
+          _startStamp: startStamp,
           isSigned: !!signedMap[item._id],
           isWaitlisted: !!waitlistMap[item._id],
           isAttended: !!attendedMap[item._id],
-          isStartingSoon: isStartingSoon(startStamp),
-          _startStamp: startStamp
+          isStartingSoon: isStartingSoon(startStamp)
         };
       })
+      .filter(item => item.isTeamOnly ? item.teamAllowed : true)
       .sort((a, b) => a._startStamp - b._startStamp);
 
     this.setData({ allActivities: merged }, () => {

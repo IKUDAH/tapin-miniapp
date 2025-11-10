@@ -46,6 +46,11 @@ const getWeekdayText = dateStr => {
   return `星期${map[date.getDay()]}`;
 };
 
+const getUserTeams = () => {
+  const data = wx.getStorageSync("myTeams");
+  return Array.isArray(data) ? data : [];
+};
+
 Page({
   data: {
     form: {
@@ -69,94 +74,117 @@ Page({
     customEndEnabled: false,
     durationOptions,
     durationIndex: DEFAULT_DURATION_INDEX,
-    today: formatDate(new Date())
+    today: formatDate(new Date()),
+    visibility: "public",
+    availableTeams: [],
+    selectedTeamId: "",
+    selectedTeamName: ""
   },
-  onLoad(options) {
+  onLoad(options = {}) {
+    const teams = getUserTeams();
     const { id = "" } = options;
+
+    let form = { ...this.data.form };
+    let editingOriginal = null;
+    let editingId = "";
+    const customActivities = wx.getStorageSync("customActivities") || [];
+
     if (id) {
-      const custom = wx.getStorageSync("customActivities") || [];
-      const target = custom.find(item => item._id === id);
-      if (!target) {
-        wx.showToast({ title: "活动不存在", icon: "none" });
-        setTimeout(() => wx.navigateBack({ delta: 1 }), 600);
-        return;
-      }
-      this.setData({
-        editingId: id,
-        editingOriginal: target,
-        form: {
-          title: target.title === "未命名活动" ? "" : target.title,
-          startAt: target.startAt === "待定" ? "" : target.startAt,
-          endAt: target.endAt === "待定" ? "" : target.endAt,
-          venue: target.venue === "待定" ? "" : target.venue,
-          quota: target.quota ? String(target.quota) : "",
-          fee: target.fee === "免费" ? "" : target.fee,
+      const target = customActivities.find(item => item._id === id);
+      if (target) {
+        editingOriginal = target;
+        editingId = target._id;
+        form = {
+          ...form,
+          title: target.title || "",
+          startAt: target.startAt || "",
+          endAt: target.endAt || "",
+          venue: target.venue || "",
+          quota:
+            target.quota !== undefined && target.quota !== null ? String(target.quota) : "",
+          fee: target.fee || "",
           allowWaitlist: !!target.allowWaitlist,
-          description: target.description === "暂无说明" ? "" : target.description
-        }
-      });
-      const [startDate, startTime] = splitDateTime(form.startAt);
-      const [endDate, endTime] = splitDateTime(form.endAt);
-      this.setData({
-        form,
-        startDate,
-        startTime,
-        endDate,
-        endTime
-      });
-      wx.setNavigationBarTitle({ title: "编辑活动" });
-    } else {
-      wx.setNavigationBarTitle({ title: "创建活动" });
+          description: target.description || ""
+        };
+      }
     }
-    const [startDate, startTime] = splitDateTime(this.data.form.startAt);
+
+    if (typeof form.quota === "number") {
+      form.quota = String(form.quota);
+    }
+
+    let [startDate, startTime] = splitDateTime(form.startAt);
+    if (!startDate || !startTime) {
+      const base = new Date();
+      base.setMinutes(0, 0, 0);
+      base.setHours(base.getHours() + 1);
+      startDate = formatDate(base);
+      startTime = formatTime(base);
+      form.startAt = `${startDate} ${startTime}`;
+    }
+
     let customEndEnabled = false;
     let durationIndex = DEFAULT_DURATION_INDEX;
     let autoEndText = "";
+    let autoEndWeekday = "";
     let endDate = "";
     let endTime = "";
 
-    if (this.data.form.startAt) {
-      this.setData({ startDate, startTime });
-      if (this.data.form.endAt) {
-        const startStamp = toTimestamp(startDate, startTime);
-        const [endDateRaw, endTimeRaw] = splitDateTime(this.data.form.endAt);
-        const endStamp = toTimestamp(endDateRaw, endTimeRaw);
-        if (startStamp && endStamp) {
-          const diffHours = (endStamp - startStamp) / (60 * 60 * 1000);
-          const durationIdx = durationOptions.findIndex(
-            item =>
-              Math.abs(item.value - diffHours) < 0.01 &&
-              endDateRaw === startDate
-          );
-          if (durationIdx >= 0) {
-            durationIndex = durationIdx;
-            autoEndText = `${endDateRaw} ${endTimeRaw}`;
-          } else {
-            customEndEnabled = true;
-            endDate = endDateRaw;
-            endTime = endTimeRaw;
-          }
+    if (form.endAt) {
+      const [endDateRaw, endTimeRaw] = splitDateTime(form.endAt);
+      const startStamp = toTimestamp(startDate, startTime);
+      const endStamp = toTimestamp(endDateRaw, endTimeRaw);
+      if (startStamp && endStamp) {
+        const diffHours = (endStamp - startStamp) / (60 * 60 * 1000);
+        const durationMatch = durationOptions.findIndex(
+          item => Math.abs(item.value - diffHours) < 0.01 && endDateRaw === startDate
+        );
+        if (durationMatch >= 0) {
+          durationIndex = durationMatch;
+          autoEndText = `${endDateRaw} ${endTimeRaw}`;
+          autoEndWeekday = getWeekdayText(endDateRaw);
+        } else {
+          customEndEnabled = true;
+          endDate = endDateRaw;
+          endTime = endTimeRaw;
         }
       }
+    }
+
+    const visibility = editingOriginal?.visibility || form.visibility || "public";
+    let selectedTeamId = "";
+    let selectedTeamName = "";
+    if (visibility === "team_only") {
+      selectedTeamId = editingOriginal?.teamId || teams[0]?.id || "";
+      const matched = teams.find(item => item.id === selectedTeamId);
+      selectedTeamName = matched?.name || editingOriginal?.teamName || "";
     }
 
     this.setData(
       {
         form,
+        editingId,
+        editingOriginal,
+        visibility,
+        availableTeams: teams,
+        selectedTeamId,
+        selectedTeamName,
         startDate,
         startTime,
+        startWeekday: getWeekdayText(startDate),
         customEndEnabled,
         durationIndex,
         endDate,
         endTime,
-        autoEndText,
-        startWeekday: getWeekdayText(startDate),
         endWeekday: getWeekdayText(endDate),
-        autoEndWeekday: autoEndText ? getWeekdayText(autoEndText.split(" ")[0]) : ""
+        autoEndText,
+        autoEndWeekday
       },
       () => {
-        if (form.startAt && !customEndEnabled) {
+        if (!customEndEnabled) {
           this.computeAutoEnd();
+        } else if (endDate && endTime) {
+          this.setData({ "form.endAt": `${endDate} ${endTime}` });
         }
       }
     );
@@ -223,7 +251,10 @@ Page({
           allowWaitlist: form.allowWaitlist,
           description: form.description.trim() || "暂无说明",
           host: base.host || "TapIn FC",
-          status: base.status || "open"
+          status: base.status || "open",
+          visibility: this.data.visibility,
+          teamId: this.data.visibility === "team_only" ? this.data.selectedTeamId : "",
+          teamName: this.data.visibility === "team_only" ? this.data.selectedTeamName : ""
         };
 
         const customActivities = wx.getStorageSync("customActivities") || [];
@@ -399,5 +430,32 @@ Page({
       return false;
     }
     return true;
+  },
+  handleVisibilityChange(e) {
+    const value = e.detail.value;
+    if (value === "team_only" && !this.data.availableTeams.length) {
+      wx.showToast({ title: "暂无可选球队，无法设为仅队员可见", icon: "none" });
+      this.setData({ visibility: "public" });
+      return;
+    }
+    const selectedTeamId = value === "team_only"
+      ? (this.data.selectedTeamId || this.data.availableTeams[0]?.id || "")
+      : "";
+    const selectedTeamName =
+      this.data.availableTeams.find(item => item.id === selectedTeamId)?.name || "";
+    this.setData({
+      visibility: value,
+      selectedTeamId,
+      selectedTeamName
+    });
+  },
+  handleTeamPick(e) {
+    const index = Number(e.detail.value || 0);
+    const team = this.data.availableTeams[index];
+    if (!team) return;
+    this.setData({
+      selectedTeamId: team.id,
+      selectedTeamName: team.name
+    });
   }
 });

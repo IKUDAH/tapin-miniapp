@@ -117,6 +117,7 @@
                 <view class="title">
                   {{item.title}}
                   <text wx:if="{{item.isCustom}}" class="badge custom">自建活动</text>
+                  <text wx:if="{{item.isTeamOnly}}" class="badge team">仅队员</text>
                   <text wx:if="{{item.isStartingSoon}}" class="badge soon">即将开始</text>
                 </view>
                 <view class="status {{item.isAttended ? 'attended' : (item.isSigned ? 'signed' : (item.isWaitlisted ? 'waitlist' : 'open'))}}">
