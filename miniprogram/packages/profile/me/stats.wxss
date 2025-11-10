@@ -161,3 +161,123 @@
   font-size: 24rpx;
   color: #94a3b8;
 }
+
+/* 分析数据样式 */
+.analytics {
+  margin-top: 32rpx;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24rpx;
+  margin-top: 16rpx;
+}
+
+.metric-card {
+  background: #f8fafc;
+  border-radius: 24rpx;
+  padding: 28rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.metric-value {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.metric-label {
+  font-size: 26rpx;
+  color: #64748b;
+}
+
+.next-activity,
+.next-empty {
+  margin-top: 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: 24rpx;
+  background: #eef2ff;
+  color: #1e3a8a;
+}
+
+.next-title {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.next-info {
+  margin-top: 12rpx;
+  font-size: 30rpx;
+}
+
+.next-meta {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #475569;
+}
+
+.next-empty {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.log-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
+
+.log-list {
+  margin-top: 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.log-item {
+  background: #f8fafc;
+  border-radius: 20rpx;
+  padding: 20rpx 24rpx;
+  color: #0f172a;
+}
+
+.log-time {
+  font-size: 24rpx;
+  color: #475569;
+}
+
+.log-source {
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.log-message {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: #1f2937;
+}
+
+.log-stack {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #64748b;
+  word-break: break-all;
+}
+
+.log-empty {
+  margin-top: 24rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background: #f1f5f9;
+  color: #64748b;
+  text-align: center;
+}
+
+button.danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}

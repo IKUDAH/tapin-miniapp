@@ -1,6 +1,7 @@
 // detail.js - 活动详情页面逻辑
 
 const { getActivityById } = require("../../utils/activity");
+const { showError } = require("../../utils/feedback");
 
 const parseStart = val => {
   if (!val || val === "待定") return Infinity;
@@ -241,7 +242,10 @@ Page({
     wx.showToast({ title: nextAttended ? "已标记到场" : "已取消到场", icon: "none" });
   },
   handleGeneratePoster() {
-    if (!this.data.activity) return;
+    if (!this.data.activity) {
+      showError("当前活动不存在", "detail.generatePoster");
+      return;
+    }
     wx.navigateTo({
       url: `/pages/activity/poster?id=${this.data.activity._id}`
     });
@@ -288,11 +292,11 @@ Page({
           filePath,
           showMenu: true,
           success: () => wx.showToast({ title: "已导出到日历", icon: "none" }),
-          fail: () => wx.showToast({ title: "打开日历失败", icon: "none" })
+          fail: err => showError("打开日历失败", "detail.openDocument", err)
         });
       },
-      fail: () => {
-        wx.showToast({ title: "导出失败，请重试", icon: "none" });
+      fail: err => {
+        showError("导出失败，请重试", "detail.exportICS", err);
       }
     });
   },

@@ -78,6 +78,65 @@
     <view class="hint">复制内容保存至安全位置，恢复时粘贴原文即可。</view>
   </view>
 
+  <view class="section analytics">
+    <view class="section-title">运营概览</view>
+    <view class="analytics-grid">
+      <view class="metric-card">
+        <view class="metric-value">{{analytics.totalSigned}}</view>
+        <view class="metric-label">累计报名</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-value">{{analytics.upcomingSigned}}</view>
+        <view class="metric-label">即将参加</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-value">{{analytics.attendedCount}}</view>
+        <view class="metric-label">已到场</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-value">{{analytics.waitlistCount}}</view>
+        <view class="metric-label">候补记录</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-value">{{analytics.customActivities}}</view>
+        <view class="metric-label">自建活动</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-value">{{analytics.conversionRate}}</view>
+        <view class="metric-label">出席率</view>
+      </view>
+    </view>
+    <view wx:if="{{analytics.nextActivity}}" class="next-activity">
+      <view class="next-title">最近活动</view>
+      <view class="next-info">{{analytics.nextActivity.title}}</view>
+      <view class="next-meta">{{analytics.nextActivity.startAt}} ｜ {{analytics.nextActivity.venue}}</view>
+    </view>
+    <view wx:else class="next-empty">暂无即将开始的活动</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">错误日志</view>
+    <view class="log-actions">
+      <button class="outline" bindtap="handleToggleLogPanel">
+        {{showLogPanel ? "收起日志" : "查看日志"}}
+      </button>
+      <button class="danger" bindtap="handleClearLogs" wx:if="{{errorLogs.length}}">清空日志</button>
+    </view>
+    <view wx:if="{{showLogPanel}}">
+      <view wx:if="{{errorLogs.length}}" class="log-list">
+        <block wx:for="{{errorLogs}}" wx:key="time">
+          <view class="log-item">
+            <view class="log-time">{{item.time | formatTime}}</view>
+            <view class="log-source">{{item.source}}</view>
+            <view class="log-message">{{item.message}}</view>
+            <view wx:if="{{item.stack}}" class="log-stack">{{item.stack}}</view>
+          </view>
+        </block>
+      </view>
+      <view wx:else class="log-empty">暂无错误记录</view>
+    </view>
+  </view>
+
   <view class="summary-item">
     <view class="number">{{summary.waitlistCount || 0}}</view>
     <view class="label">候补中</view>

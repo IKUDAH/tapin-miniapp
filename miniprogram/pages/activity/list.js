@@ -1,4 +1,5 @@
 const { activities: activitySeeds } = require("../../utils/activity");
+const { showError } = require("../../utils/feedback");
 
 const getSignedMap = () => wx.getStorageSync("signedActivities") || {};
 const getWaitlistMap = () => wx.getStorageSync("waitlistActivities") || {};
@@ -15,8 +16,16 @@ const getUserTeams = () => {
 
 const parseStart = val => {
   if (!val || val === "待定") return Infinity;
-  const t = Date.parse(val.replace(/-/g, "/"));
-  return Number.isNaN(t) ? Infinity : t;
+  const normalized = val.replace("T", " ").trim();
+  let stamp = Date.parse(normalized.replace(/-/g, "/"));
+  if (Number.isNaN(stamp)) {
+    const [datePart, timePart = "00:00"] = normalized.split(" ");
+    const [year, month, day] = datePart.split(/[-/]/).map(Number);
+    if (!year || !month || !day) return Infinity;
+    const [hour = 0, minute = 0] = timePart.split(":").map(Number);
+    stamp = new Date(year, month - 1, day, hour, minute, 0, 0).getTime();
+  }
+  return Number.isNaN(stamp) ? Infinity : stamp;
 };
 
 const isStartingSoon = stamp => {
@@ -138,54 +147,52 @@ Page({
     if (this.data.loading) return;
     this.setData({ loading: true, showSkeleton: this.data.showSkeleton && !isRefresh });
 
-    const done = () => {
+    const finish = () => {
       this.setData({ loading: false });
-      if (isRefresh) {
-        wx.stopPullDownRefresh();
-        wx.showToast({ title: "列表已更新", icon: "success", duration: 600 });
-      }
+      if (isRefresh) wx.stopPullDownRefresh();
     };
 
-    const signedMap = getSignedMap();
-    const waitlistMap = getWaitlistMap();
-    const attendedMap = getAttendedMap();
-    const custom = getCustomActivities();
-    const seeds = isRefresh
-      ? activitySeeds.map((item, index) => ({
-          ...item,
-          signed: Math.min(item.quota, item.signed + (index % 2 === 0 ? 1 : 0))
-        }))
-      : activitySeeds;
+    try {
+      const custom = wx.getStorageSync("customActivities") || [];
+      const seeds = activitySeeds || [];
+      const userTeams = getUserTeams();
+      const signedMap = wx.getStorageSync("signedActivities") || {};
+      const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
+      const attendedMap = wx.getStorageSync("attendedActivities") || {};
 
-    const userTeams = getUserTeams();
-    const merged = [
-      ...custom.map(item => ({ ...item, isCustom: true })),
-      ...seeds.map(item => ({ ...item, isCustom: false }))
-    ]
-      .map(item => {
-        const startStamp = parseStart(item.startAt);
-        const visibility = item.visibility || "public";
-        const teamAllowed = visibility === "team_only" ? userTeams.includes(item.teamId) : true;
-        return {
-          ...item,
-          isCustom: !!item.isCustom,
-          isTeamOnly: visibility === "team_only",
-          teamAllowed,
-          _startStamp: startStamp,
-          isSigned: !!signedMap[item._id],
-          isWaitlisted: !!waitlistMap[item._id],
-          isAttended: !!attendedMap[item._id],
-          isStartingSoon: isStartingSoon(startStamp)
-        };
-      })
-      .filter(item => item.isTeamOnly ? item.teamAllowed : true)
-      .sort((a, b) => a._startStamp - b._startStamp);
+      const merged = [
+        ...custom.map(item => ({ ...item, isCustom: true })),
+        ...seeds.map(item => ({ ...item, isCustom: false }))
+      ]
+        .map(item => {
+          const startStamp = parseStart(item.startAt);
+          const visibility = item.visibility || "public";
+          const teamAllowed = visibility === "team_only" ? userTeams.includes(item.teamId) : true;
+          return {
+            ...item,
+            isCustom: !!item.isCustom,
+            isTeamOnly: visibility === "team_only",
+            teamAllowed,
+            _startStamp: startStamp,
+            isSigned: !!signedMap[item._id],
+            isWaitlisted: !!waitlistMap[item._id] && !signedMap[item._id],
+            isAttended: !!attendedMap[item._id],
+            isStartingSoon: isStartingSoon(startStamp)
+          };
+        })
+        .filter(item => (item.isTeamOnly ? item.teamAllowed : true))
+        .sort((a, b) => a._startStamp - b._startStamp);
 
-    this.setData({ allActivities: merged }, () => {
-      this.applyFilter();
-      this.setData({ showSkeleton: false });
-      done();
-    });
+      this.setData({ allActivities: merged }, () => {
+        this.applyFilter();
+        this.setData({ showSkeleton: false });
+        finish();
+      });
+    } catch (err) {
+      showError("活动加载失败，请稍后再试", "list.refreshActivities", err);
+      this.setData({ loading: false, showSkeleton: false });
+      if (isRefresh) wx.stopPullDownRefresh();
+    }
   },
   applyFilter() {
     const now = Date.now();
@@ -231,9 +238,14 @@ Page({
   },
   handleOpen(e) {
     const { id } = e.currentTarget.dataset;
+    if (!id) {
+      showError("未找到活动信息", "list.handleOpen");
+      return;
+    }
     const activity = this.data.activities.find(item => item._id === id);
-    if (activity) {
-      wx.setStorage({ key: "recentActivity", data: { ...activity } });
+    if (!activity) {
+      showError("活动已不存在", "list.handleOpen");
+      return;
     }
     wx.navigateTo({ url: `/pages/activity/detail?id=${id}` });
   },

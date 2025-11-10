@@ -1,6 +1,16 @@
 <!--pages/activity/calendar.wxml-->
 <view class="calendar-page">
-  <view class="calendar-header">
+  <view class="calendar-toolbar">
+    <button class="mini" bindtap="handleGoToday">回到今天</button>
+    <button class="mini" bindtap="handleToggleViewMode">
+      {{viewMode === 'month' ? '切换周视图' : '返回月视图'}}
+    </button>
+    <button class="mini" bindtap="handleToggleHistory">
+      {{showHistory ? '隐藏历史' : '查看历史'}}
+    </button>
+  </view>
+
+  <view class="calendar-header" wx:if="{{viewMode === 'month'}}">
     <button class="nav" data-direction="prev" bindtap="handleChangeMonth">上一月</button>
     <view class="month">{{monthLabel}}</view>
     <button class="nav" data-direction="next" bindtap="handleChangeMonth">下一月</button>
@@ -16,7 +26,7 @@
     <text class="weekend">日</text>
   </view>
 
-  <view class="calendar-grid">
+  <view class="calendar-grid" wx:if="{{viewMode === 'month'}}">
     <block wx:for="{{calendarDays}}" wx:key="key">
       <view
         class="cell {{item.hasActivity ? 'has-activity' : ''}} {{item.isToday ? 'today' : ''}} {{selectedDate === item.key ? 'selected' : ''}}"
@@ -24,6 +34,19 @@
         bindtap="handleSelectDate"
       >
         {{item.label}}
+        <view wx:if="{{item.hasActivity}}" class="dot"></view>
+      </view>
+    </block>
+  </view>
+
+  <view class="calendar-grid week" wx:else>
+    <block wx:for="{{weekDays}}" wx:key="key">
+      <view
+        class="cell {{item.hasActivity ? 'has-activity' : ''}} {{item.isToday ? 'today' : ''}} {{selectedDate === item.key ? 'selected' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="handleSelectDate"
+      >
+        <text class="week-display">{{item.display}}</text>
         <view wx:if="{{item.hasActivity}}" class="dot"></view>
       </view>
     </block>

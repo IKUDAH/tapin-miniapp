@@ -1,8 +1,18 @@
-const { activityMap } = require("../../../utils/activity");
+const { activities: activitySeeds } = require("../../../utils/activity");
+const { showError, getLogs, clearLogs } = require("../../../utils/feedback");
 
-const findActivityById = id => {
-  const custom = wx.getStorageSync("customActivities") || [];
-  return activityMap[id] || custom.find(item => item._id === id) || null;
+const parseStart = val => {
+  if (!val || val === "待定") return null;
+  const normalized = val.replace("T", " ").trim();
+  let stamp = Date.parse(normalized.replace(/-/g, "/"));
+  if (Number.isNaN(stamp)) {
+    const [datePart, timePart = "00:00"] = normalized.split(" ");
+    const [y, m, d] = datePart.split(/[-/]/).map(Number);
+    if (!y || !m || !d) return null;
+    const [h = 0, mi = 0] = timePart.split(":").map(Number);
+    stamp = new Date(y, m - 1, d, h, mi, 0, 0).getTime();
+  }
+  return Number.isNaN(stamp) ? null : stamp;
 };
 
 Page({
@@ -13,7 +23,18 @@ Page({
       attendanceRate: "0%"
     },
     signedList: [],
-    waitlist: []
+    waitlist: [],
+    analytics: {
+      totalSigned: 0,
+      upcomingSigned: 0,
+      attendedCount: 0,
+      waitlistCount: 0,
+      customActivities: 0,
+      conversionRate: "0%",
+      nextActivity: null
+    },
+    errorLogs: [],
+    showLogPanel: false
   },
   onShow() {
     const signedMap = wx.getStorageSync("signedActivities") || {};
@@ -63,6 +84,70 @@ Page({
         waitlistCount: waitlist.length
       }
     });
+
+    this.updateAnalytics();
+    this.loadErrorLogs();
+  },
+  updateAnalytics() {
+    const signedMap = wx.getStorageSync("signedActivities") || {};
+    const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
+    const attendedMap = wx.getStorageSync("attendedActivities") || {};
+    const customActivities = wx.getStorageSync("customActivities") || [];
+
+    const allActivities = [
+      ...activitySeeds.map(item => ({ ...item, isCustom: false })),
+      ...customActivities.map(item => ({ ...item, isCustom: true }))
+    ];
+
+    const now = Date.now();
+    const signedIds = Object.keys(signedMap || {});
+    const waitlistIds = Object.keys(waitlistMap || {});
+    const attendedIds = Object.keys(attendedMap || {});
+
+    const signedActivities = allActivities
+      .filter(item => signedIds.includes(item._id))
+      .map(item => ({ ...item, stamp: parseStart(item.startAt) }))
+      .filter(item => item.stamp);
+
+    const upcomingSigned = signedActivities.filter(item => item.stamp >= now).length;
+
+    const upcomingAll = allActivities
+      .map(item => ({ ...item, stamp: parseStart(item.startAt) }))
+      .filter(item => item.stamp && item.stamp >= now)
+      .sort((a, b) => a.stamp - b.stamp);
+
+    const nextActivity = upcomingAll[0]
+      ? {
+          title: upcomingAll[0].title,
+          startAt: upcomingAll[0].startAt,
+          venue: upcomingAll[0].venue
+        }
+      : null;
+
+    const conversionRate =
+      signedIds.length === 0
+        ? "0%"
+        : `${Math.round((attendedIds.length / signedIds.length) * 100)}%`;
+
+    this.setData({
+      analytics: {
+        totalSigned: signedIds.length,
+        upcomingSigned,
+        attendedCount: attendedIds.length,
+        waitlistCount: waitlistIds.length,
+        customActivities: customActivities.length,
+        conversionRate,
+        nextActivity
+      }
+    });
+  },
+  loadErrorLogs() {
+    try {
+      const logs = getLogs();
+      this.setData({ errorLogs: logs });
+    } catch (err) {
+      showError("读取日志失败", "profile.logs.load", err);
+    }
   },
   handleBack() {
     wx.navigateBack({ delta: 1 });
@@ -160,5 +245,24 @@ Page({
         }
       }
     });
+  },
+  handleToggleLogPanel() {
+    this.setData({ showLogPanel: !this.data.showLogPanel });
+  },
+  handleClearLogs() {
+    clearLogs();
+    this.setData({ errorLogs: [], showLogPanel: false });
+    wx.showToast({ title: "已清空日志", icon: "none" });
+  },
+  filters: {
+    formatTime(timestamp) {
+      const date = new Date(timestamp);
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      const h = String(date.getHours()).padStart(2, "0");
+      const min = String(date.getMinutes()).padStart(2, "0");
+      return `${y}-${m}-${d} ${h}:${min}`;
+    }
   }
 });
