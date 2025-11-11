@@ -1,0 +1,4 @@
+<!--pages/index/index.wxml-->
+<view class="redirect">
+  <text>正在前往活动列表…</text>
+</view>

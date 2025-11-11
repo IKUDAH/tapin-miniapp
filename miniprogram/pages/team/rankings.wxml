@@ -1,10 +1,45 @@
-<view class="rankings">
-  <text class="title">球队排名</text>
-  <block wx:for="{{rankings}}" wx:key="index">
-    <view class="rank-item">
-      <text class="rank">{{index + 1}}</text>
-      <text class="team-name">{{item.teamName}}</text>
-      <text class="points">{{item.points}} 分</text>
-    </view>
-  </block>
+<!-- TODO: 接口对接阶段替换为云端数据 -->
+<!-- TODO: listTeamRankings(teamId, season, metric) 对接云端 -->
+
+<view class="page">
+  <view class="header">
+    <view class="title">球队榜单</view>
+    <picker mode="selector" range="{{seasonOptions}}" value="{{seasonIndex}}" bindchange="handleSeasonChange">
+      <view class="season-selector">
+        <text>{{seasonOptions[seasonIndex]}}</text>
+        <text class="chevron">⌄</text>
+      </view>
+    </picker>
+  </view>
+
+  <view class="tabs">
+    <block wx:for="{{metrics}}" wx:key="id">
+      <view
+        class="tab {{activeMetric === item.id ? 'active' : ''}}"
+        data-metric="{{item.id}}"
+        bindtap="handleMetricChange"
+      >
+        {{item.label}}
+      </view>
+    </block>
+  </view>
+
+  <view class="list">
+    <block wx:if="{{rankings.length}}">
+      <block wx:for="{{rankings}}" wx:key="id">
+        <view class="item">
+          <view class="index">{{index + 1}}</view>
+          <image class="avatar" src="{{item.avatar}}" mode="aspectFill" />
+          <view class="info">
+            <view class="name">{{item.name}}</view>
+            <view wx:if="{{item.roleLabel}}" class="role">{{item.roleLabel}}</view>
+          </view>
+          <view class="value">{{item.value}}</view>
+        </view>
+      </block>
+    </block>
+    <view wx:else class="empty">暂无排名数据</view>
+  </view>
+
+  <view class="tip">仅统计球队成员，本队外援不计入</view>
 </view>

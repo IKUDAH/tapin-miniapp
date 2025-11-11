@@ -1,0 +1,12 @@
+/* TODO: 接口对接阶段替换为云端数据 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: #eef2ff;
+  color: #1d4ed8;
+  font-size: 24rpx;
+  line-height: 1;
+  font-weight: 500;
+}

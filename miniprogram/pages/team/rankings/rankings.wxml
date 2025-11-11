@@ -1,0 +1,46 @@
+<!--pages/team/rankings/rankings.wxml-->
+<view class="page">
+  <view class="card header-card">
+    <view class="season-row">
+      <view class="season-label">当前赛季</view>
+      <picker mode="selector" range="{{seasons}}" value="{{seasonIndex}}" bindchange="handleSeasonChange">
+        <view class="picker-value">
+          <text>{{seasonLabel}}</text>
+          <text class="chevron">⌄</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="tabs">
+      <block wx:for="{{categories}}" wx:key="key">
+        <view
+          class="tab {{activeCategory === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="handleCategoryTap"
+        >
+          {{item.label}}
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="card list-card">
+    <block wx:if="{{rankings.length}}">
+      <block wx:for="{{rankings}}" wx:key="id">
+        <view class="row">
+          <view class="rank">{{item.rank}}</view>
+          <image class="avatar" src="{{item.avatar}}" mode="aspectFill" />
+          <view class="info">
+            <view class="name">{{item.name}}</view>
+            <view class="meta">{{seasonLabel}}</view>
+          </view>
+          <view class="value">
+            <text class="number">{{item.value}}</text>
+            <text class="unit">{{item.unit}}</text>
+          </view>
+        </view>
+      </block>
+    </block>
+    <empty wx:else text="暂无榜单数据" />
+  </view>
+</view>

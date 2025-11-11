@@ -1,115 +1,61 @@
 <view class="page">
-  <view class="header">
-    <button class="back" bindtap="handleBack">返回</button>
-    <view class="title">我的报名</view>
-  </view>
-
-  <view class="card stats">
-    <view class="stat">
-      <view class="value">{{summary.totalSignups}}</view>
-      <view class="label">累计报名</view>
+  <!-- 顶部 KPI -->
+  <view class="kpi-row">
+    <view class="kpi-card">
+      <view class="kpi-value">{{summary.totalSigned}}</view>
+      <view class="kpi-label">累计报名</view>
     </view>
-    <view class="divider"></view>
-    <view class="stat">
-      <view class="value">{{summary.totalAttended}}</view>
-      <view class="label">实际出席</view>
+    <view class="kpi-card">
+      <view class="kpi-value">{{summary.attendedCount}}</view>
+      <view class="kpi-label">实际出席</view>
     </view>
-    <view class="divider"></view>
-    <view class="stat">
-      <view class="value">{{summary.attendanceRate}}</view>
-      <view class="label">到场率</view>
+    <view class="kpi-card">
+      <view class="kpi-value">{{summary.conversionRate}}</view>
+      <view class="kpi-label">到场率</view>
     </view>
-  </view>
-
-  <view class="section">
-    <view class="section-title">最近活动</view>
-    <block wx:if="{{recent.length}}">
-      <block wx:for="{{recent}}" wx:key="id">
-        <view class="card item" data-id="{{item.id}}" bindtap="handleOpen">
-          <view class="item-title">{{item.title}}</view>
-          <view class="item-meta">{{item.date}} ｜ {{item.status}}</view>
-        </view>
-      </block>
-    </block>
-    <view wx:else class="empty">暂无报名记录</view>
   </view>
 
   <view class="section">
     <view class="section-title">我的报名</view>
     <block wx:if="{{signedList.length}}">
-      <block wx:for="{{signedList}}" wx:key="id">
-        <view class="card item" data-id="{{item.id}}" bindtap="handleOpen">
-          <view class="item-content">
-            <view class="item-title">{{item.title}}</view>
-            <view class="item-meta">{{item.date}} ｜ {{item.status}}</view>
-          </view>
+      <block wx:for="{{signedList}}" wx:key="_id">
+        <view class="record-card">
+          <view class="record-title">{{item.title}}</view>
+          <view class="record-meta">{{item.startAt}} ｜ {{item.venue}}</view>
+          <view class="record-status {{item.isAttended ? 'attended' : ''}}">{{item.status}}</view>
           <button
-            class="small-button"
-            data-id="{{item.id}}"
-            catchtap="handleToggleAttend"
+            class="mini mark-btn {{item.isAttended ? 'cancel' : 'mark'}}"
+            data-id="{{item._id}}"
+            bindtap="handleToggleAttend"
           >
-            {{item.attended ? "取消到场" : "标记到场"}}
+            {{item.isAttended ? "取消到场" : "标记到场"}}
           </button>
         </view>
       </block>
     </block>
-    <view wx:else class="empty">暂无报名记录</view>
-  </view>
-
-  <view class="section">
-    <view class="section-title">候补名单</view>
-    <block wx:if="{{waitlist.length}}">
-      <block wx:for="{{waitlist}}" wx:key="id">
-        <view class="card item wait" data-id="{{item.id}}" bindtap="handleOpen">
-          <view class="item-title">{{item.title}}</view>
-          <view class="item-meta">{{item.date}} ｜ {{item.status}}</view>
-        </view>
-      </block>
-    </block>
-    <view wx:else class="empty">暂无候补记录</view>
-  </view>
-
-  <view class="section">
-    <view class="section-title">数据备份</view>
-    <view class="backup-actions">
-      <button class="outline" bindtap="handleBackupData">复制备份数据</button>
-      <button class="outline" bindtap="handleRestoreData">粘贴恢复数据</button>
-    </view>
-    <view class="hint">复制内容保存至安全位置，恢复时粘贴原文即可。</view>
+    <view wx:else class="empty-tip">暂无报名记录</view>
   </view>
 
   <view class="section analytics">
     <view class="section-title">运营概览</view>
     <view class="analytics-grid">
       <view class="metric-card">
-        <view class="metric-value">{{analytics.totalSigned}}</view>
-        <view class="metric-label">累计报名</view>
-      </view>
-      <view class="metric-card">
-        <view class="metric-value">{{analytics.upcomingSigned}}</view>
+        <view class="metric-value">{{insights.upcomingSigned}}</view>
         <view class="metric-label">即将参加</view>
       </view>
       <view class="metric-card">
-        <view class="metric-value">{{analytics.attendedCount}}</view>
-        <view class="metric-label">已到场</view>
-      </view>
-      <view class="metric-card">
-        <view class="metric-value">{{analytics.waitlistCount}}</view>
+        <view class="metric-value">{{insights.waitlistCount}}</view>
         <view class="metric-label">候补记录</view>
       </view>
       <view class="metric-card">
-        <view class="metric-value">{{analytics.customActivities}}</view>
+        <view class="metric-value">{{insights.customActivities}}</view>
         <view class="metric-label">自建活动</view>
       </view>
-      <view class="metric-card">
-        <view class="metric-value">{{analytics.conversionRate}}</view>
-        <view class="metric-label">出席率</view>
-      </view>
     </view>
-    <view wx:if="{{analytics.nextActivity}}" class="next-activity">
-      <view class="next-title">最近活动</view>
-      <view class="next-info">{{analytics.nextActivity.title}}</view>
-      <view class="next-meta">{{analytics.nextActivity.startAt}} ｜ {{analytics.nextActivity.venue}}</view>
+    <view wx:if="{{insights.nextActivity}}" class="next-activity">
+      <view class="next-title">最近一场活动</view>
+      <view class="next-info">{{insights.nextActivity.title}}</view>
+      <view class="next-meta">{{insights.nextActivity.startAt}} ｜ {{insights.nextActivity.venue}}</view>
     </view>
     <view wx:else class="next-empty">暂无即将开始的活动</view>
   </view>
@@ -126,7 +72,7 @@
       <view wx:if="{{errorLogs.length}}" class="log-list">
         <block wx:for="{{errorLogs}}" wx:key="time">
           <view class="log-item">
-            <view class="log-time">{{item.time | formatTime}}</view>
+            <view class="log-time">{{item.displayTime}}</view>
             <view class="log-source">{{item.source}}</view>
             <view class="log-message">{{item.message}}</view>
             <view wx:if="{{item.stack}}" class="log-stack">{{item.stack}}</view>

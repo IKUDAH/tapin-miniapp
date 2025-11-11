@@ -1,0 +1,51 @@
+<!--pages/me/index.wxml-->
+<view class="page">
+  <view class="profile-card">
+    <image class="avatar" src="{{profile.avatar}}" mode="aspectFill" />
+    <view class="info">
+      <view class="name">{{profile.name}}</view>
+      <view class="tagline">{{profile.tagline}}</view>
+      <view class="membership">{{profile.membership}}</view>
+    </view>
+  </view>
+
+  <view class="stats-row">
+    <block wx:for="{{stats}}" wx:key="id">
+      <view class="stat-item">
+        <view class="stat-value">{{item.value}}</view>
+        <view class="stat-label">{{item.label}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="section">
+    <view class="section-title">快捷操作</view>
+    <view class="action-grid">
+      <block wx:for="{{quickActions}}" wx:key="id">
+        <button
+          class="action-btn"
+          data-id="{{item.id}}"
+          bindtap="handleQuickAction"
+        >
+          <view class="icon">{{item.icon}}</view>
+          <view class="label">{{item.label}}</view>
+        </button>
+      </block>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">工具与服务</view>
+    <view class="tool-list">
+      <block wx:for="{{tools}}" wx:key="id">
+        <view class="tool-item" data-id="{{item.id}}" bindtap="handleToolTap">
+          <view class="tool-text">
+            <view class="tool-title">{{item.label}}</view>
+            <view class="tool-desc">{{item.desc}}</view>
+          </view>
+          <view class="chevron">›</view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

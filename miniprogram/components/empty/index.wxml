@@ -1,2 +1,12 @@
-<empty>
-<!-- This file is intentionally left blank. -->
+<!-- TODO: 接口对接阶段替换为云端数据 -->
+<view class="empty">
+  <text class="message">{{text}}</text>
+  <button
+    wx:if="{{actionText}}"
+    class="action-btn"
+    size="mini"
+    bindtap="handleAction"
+  >
+    {{actionText}}
+  </button>
+</view>

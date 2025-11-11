@@ -5,8 +5,60 @@
 
 /* 全局样式 */
 .page {
-    padding: 20rpx;
-    background-color: #f8f8f8;
+  min-height: 100vh;
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  background: #f5f5f5;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.season-selector {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 12rpx 24rpx;
+  background: #ffffff;
+  border-radius: 999rpx;
+  color: #111827;
+  font-size: 26rpx;
+}
+
+.chevron {
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.tabs {
+  display: flex;
+  gap: 16rpx;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 0;
+  border-radius: 999rpx;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 26rpx;
+}
+
+.tab.active {
+  background: #0f172a;
+  color: #ffffff;
 }
 
 /* 排名列表样式 */
@@ -48,4 +100,136 @@
 .team-score {
     font-size: 26rpx;
     color: #ff5722;
+}
+
+/* TODO: 接口对接阶段替换为云端数据 */
+/* TODO: listTeamRankings(teamId, season, metric) 对接云端 */
+@import "../../../styles/vars.wxss";
+
+.page {
+  min-height: 100vh;
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  background: #f5f5f5;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.season-selector {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 12rpx 24rpx;
+  background: #ffffff;
+  border-radius: 999rpx;
+  color: #111827;
+  font-size: 26rpx;
+}
+
+.chevron {
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.tabs {
+  display: flex;
+  gap: 16rpx;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 0;
+  border-radius: 999rpx;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 26rpx;
+}
+
+.tab.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.list {
+  background: #ffffff;
+  border-radius: 24rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx;
+}
+
+.item + .item {
+  border-top: 2rpx solid #f1f5f9;
+}
+
+.index {
+  width: 44rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #6b7280;
+}
+
+.avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: #e2e8f0;
+}
+
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.role {
+  font-size: 24rpx;
+  color: #64748b;
+}
+
+.value {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.empty {
+  padding: 80rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  color: #9ca3af;
+}
+
+.tip {
+  margin-top: auto;
+  text-align: center;
+  font-size: 24rpx;
+  color: #94a3b8;
 }

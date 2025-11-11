@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "empty": "/components/empty/index",
+    "role-badge": "/components/role-badge/index"
+  }
+}

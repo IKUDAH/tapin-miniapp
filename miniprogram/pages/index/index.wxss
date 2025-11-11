@@ -1,0 +1,10 @@
+/* pages/index/index.wxss */
+.redirect {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  font-size: 28rpx;
+  background: #f8fafc;
+}

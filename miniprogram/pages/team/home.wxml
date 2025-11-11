@@ -1,21 +1,52 @@
+<!-- TODO: 接口对接阶段替换为云端数据 -->
+<!-- TODO: getTeam、listTeamActivities 对接云端 -->
 <view class="page">
-  <view class="hero">
-    <view class="name">{{team.name}}</view>
-    <view class="slogan">{{team.slogan}}</view>
-    <view class="meta">成员：{{team.memberCount}} 人｜经理：{{team.manager}}</view>
+  <view class="top-bar">
+    <view class="team-info">
+      <view class="team-name">{{team.name}}</view>
+      <view wx:if="{{slogan}}" class="team-slogan">{{slogan}}</view>
+      <view class="team-meta">成员 {{memberCount || 0}}</view>
+    </view>
+    <button
+      wx:if="{{isAdmin}}"
+      class="icon-button"
+      plain="true"
+      hover-class="none"
+      bindtap="handleGoSettings"
+    >
+      ⚙️
+    </button>
+  </view>
+
+  <view wx:if="{{!isMember}}" class="status-banner">
+    <text>你尚未加入该球队</text>
+    <button class="apply-btn" size="mini" bindtap="handleApplyJoin">申请加入</button>
   </view>
 
   <view class="section">
-    <view class="section-title">即将到来的活动</view>
+    <view class="section-title">近期活动</view>
     <block wx:if="{{upcoming.length}}">
       <block wx:for="{{upcoming}}" wx:key="_id">
-        <view class="card" data-id="{{item._id}}" bindtap="handleOpen">
-          <view class="card-title">{{item.title}}</view>
-          <view class="card-meta">时间：{{item.startAt}}</view>
-          <view class="card-meta">地点：{{item.venue}}</view>
+        <view class="activity-card">
+          <view class="activity-header">
+            <view class="activity-title">{{item.title}}</view>
+            <button
+              class="primary-btn"
+              size="mini"
+              data-id="{{item._id}}"
+              bindtap="handleOpenActivity"
+            >
+              去报名
+            </button>
+          </view>
+          <view class="activity-meta">{{item.date}} {{item.time}}</view>
+          <view class="activity-meta">{{item.venue}}</view>
+          <view class="activity-meta">
+            名额 {{item.signed}} / {{item.quota > 0 ? item.quota : "无限制"}}
+          </view>
         </view>
       </block>
     </block>
-    <view wx:else class="empty">暂无活动安排</view>
+    <view wx:else class="empty">暂无安排，敬请期待</view>
   </view>
 </view>

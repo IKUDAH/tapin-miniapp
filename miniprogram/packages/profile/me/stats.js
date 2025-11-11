@@ -15,236 +15,171 @@ const parseStart = val => {
   return Number.isNaN(stamp) ? null : stamp;
 };
 
+const formatTimestamp = timestamp => {
+  if (!timestamp) return "";
+  const date = new Date(timestamp);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  const h = String(date.getHours()).padStart(2, "0");
+  const mi = String(date.getMinutes()).padStart(2, "0");
+  return `${y}-${m}-${d} ${h}:${mi}`;
+};
+
+const normalizeIds = data => {
+  if (!data) return [];
+  if (Array.isArray(data)) {
+    return data
+      .map(item => {
+        if (typeof item === "string") return item;
+        if (item && typeof item === "object") return item._id || item.id || item.activityId;
+        return "";
+      })
+      .filter(Boolean);
+  }
+  if (typeof data === "object") {
+    return Object.keys(data).filter(key => {
+      const value = data[key];
+      if (typeof value === "boolean") return value;
+      if (value && typeof value === "object") {
+        return value.active !== false;
+      }
+      return !!value;
+    });
+  }
+  return [];
+};
+
 Page({
   data: {
     summary: {
-      totalSignups: 0,
-      totalAttended: 0,
-      attendanceRate: "0%"
-    },
-    signedList: [],
-    waitlist: [],
-    analytics: {
       totalSigned: 0,
-      upcomingSigned: 0,
       attendedCount: 0,
+      conversionRate: "0%"
+    },
+    insights: {
+      upcomingSigned: 0,
       waitlistCount: 0,
       customActivities: 0,
-      conversionRate: "0%",
       nextActivity: null
     },
     errorLogs: [],
-    showLogPanel: false
+    showLogPanel: false,
+    signedList: [],
+    waitlistList: []
   },
   onShow() {
-    const signedMap = wx.getStorageSync("signedActivities") || {};
-    const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
-    const attendedMap = wx.getStorageSync("attendedActivities") || {};
-
-    const signedIds = Object.keys(signedMap);
-    const waitlistIds = Object.keys(waitlistMap);
-
-    const signedList = signedIds
-      .map(id => findActivityById(id))
-      .filter(Boolean)
-      .map(item => {
-        const attended = !!attendedMap[item._id];
-        return {
-          title: item.title,
-          status: attended ? "已报名｜已到场" : "已报名",
-          date: item.startAt,
-          id: item._id,
-          attended
-        };
-      });
-
-    const waitlist = waitlistIds
-      .filter(id => !signedMap[id])
-      .map(id => findActivityById(id))
-      .filter(Boolean)
-      .map(item => ({
-        title: item.title,
-        status: "候补中",
-        date: item.startAt,
-        id: item._id
-      }));
-
-    const totalAttended = signedList.filter(item => item.attended).length;
-    const attendanceRate = signedList.length
-      ? `${Math.round((totalAttended / signedList.length) * 100)}%`
-      : "0%";
-
-    this.setData({
-      signedList,
-      waitlist,
-      summary: {
-        totalSignups: signedList.length,
-        totalAttended,
-        attendanceRate,
-        waitlistCount: waitlist.length
-      }
-    });
-
     this.updateAnalytics();
     this.loadErrorLogs();
   },
   updateAnalytics() {
-    const signedMap = wx.getStorageSync("signedActivities") || {};
-    const waitlistMap = wx.getStorageSync("waitlistActivities") || {};
-    const attendedMap = wx.getStorageSync("attendedActivities") || {};
-    const customActivities = wx.getStorageSync("customActivities") || [];
+    try {
+      const signedRaw = wx.getStorageSync("signedActivities");
+      const waitlistRaw = wx.getStorageSync("waitlistActivities");
+      const attendedRaw = wx.getStorageSync("attendedActivities");
+      const customRaw = wx.getStorageSync("customActivities");
 
-    const allActivities = [
-      ...activitySeeds.map(item => ({ ...item, isCustom: false })),
-      ...customActivities.map(item => ({ ...item, isCustom: true }))
-    ];
+      const signedIds = normalizeIds(signedRaw);
+      const waitlistIds = normalizeIds(waitlistRaw);
+      const attendedIds = normalizeIds(attendedRaw);
+      const customActivities = Array.isArray(customRaw) ? customRaw : [];
 
-    const now = Date.now();
-    const signedIds = Object.keys(signedMap || {});
-    const waitlistIds = Object.keys(waitlistMap || {});
-    const attendedIds = Object.keys(attendedMap || {});
+      const signedIdSet = new Set(signedIds);
+      const waitlistIdSet = new Set(waitlistIds);
+      const attendedIdSet = new Set(attendedIds);
 
-    const signedActivities = allActivities
-      .filter(item => signedIds.includes(item._id))
-      .map(item => ({ ...item, stamp: parseStart(item.startAt) }))
-      .filter(item => item.stamp);
+      const allActivities = [
+        ...activitySeeds.map(item => ({ ...item, isCustom: false })),
+        ...customActivities.map(item => ({ ...item, isCustom: true }))
+      ];
 
-    const upcomingSigned = signedActivities.filter(item => item.stamp >= now).length;
+      const activityMap = allActivities.reduce((acc, item) => {
+        acc[item._id] = item;
+        return acc;
+      }, {});
 
-    const upcomingAll = allActivities
-      .map(item => ({ ...item, stamp: parseStart(item.startAt) }))
-      .filter(item => item.stamp && item.stamp >= now)
-      .sort((a, b) => a.stamp - b.stamp);
+      const now = Date.now();
 
-    const nextActivity = upcomingAll[0]
-      ? {
-          title: upcomingAll[0].title,
-          startAt: upcomingAll[0].startAt,
-          venue: upcomingAll[0].venue
-        }
-      : null;
+      const enhanceRecord = (activity, status, attended) => {
+        const stamp = parseStart(activity.startAt);
+        return {
+          _id: activity._id,
+          title: activity.title,
+          startAt: activity.startAt,
+          venue: activity.venue,
+          fee: activity.fee,
+          quota: activity.quota,
+          signed: activity.signed,
+          stamp,
+          isAttended: attended,
+          status: attended ? "已到场" : status
+        };
+      };
 
-    const conversionRate =
-      signedIds.length === 0
-        ? "0%"
-        : `${Math.round((attendedIds.length / signedIds.length) * 100)}%`;
+      const signedRecords = signedIds
+        .map(id => activityMap[id])
+        .filter(Boolean)
+        .map(item => enhanceRecord(item, "已报名", attendedIdSet.has(item._id)))
+        .sort((a, b) => (a.stamp || Infinity) - (b.stamp || Infinity));
 
-    this.setData({
-      analytics: {
-        totalSigned: signedIds.length,
-        upcomingSigned,
-        attendedCount: attendedIds.length,
-        waitlistCount: waitlistIds.length,
-        customActivities: customActivities.length,
-        conversionRate,
-        nextActivity
-      }
-    });
+      const waitlistRecords = waitlistIds
+        .filter(id => !signedIdSet.has(id))
+        .map(id => activityMap[id])
+        .filter(Boolean)
+        .map(item => enhanceRecord(item, "候补中", false))
+        .sort((a, b) => (a.stamp || Infinity) - (b.stamp || Infinity));
+
+      const upcomingSigned = signedRecords.filter(item => item.stamp && item.stamp >= now).length;
+
+      const upcomingAll = allActivities
+        .map(item => ({ ...item, stamp: parseStart(item.startAt) }))
+        .filter(item => item.stamp && item.stamp >= now)
+        .sort((a, b) => a.stamp - b.stamp);
+
+      const nextActivity = upcomingAll[0]
+        ? {
+            title: upcomingAll[0].title,
+            startAt: upcomingAll[0].startAt,
+            venue: upcomingAll[0].venue
+          }
+        : null;
+
+      const waitedOnly = waitlistRecords.length;
+
+      const conversionRate =
+        signedIds.length === 0
+          ? "0%"
+          : `${Math.round((attendedIds.filter(id => signedIdSet.has(id)).length / signedIds.length) * 100)}%`;
+
+      this.setData({
+        summary: {
+          totalSigned: signedIds.length,
+          attendedCount: attendedIdSet.size,
+          conversionRate
+        },
+        insights: {
+          upcomingSigned,
+          waitlistCount: waitedOnly,
+          customActivities: customActivities.length,
+          nextActivity
+        },
+        signedList: signedRecords,
+        waitlistList: waitlistRecords
+      });
+    } catch (err) {
+      showError("统计信息更新失败", "profile.analytics.update", err);
+    }
   },
   loadErrorLogs() {
     try {
-      const logs = getLogs();
+      const logs = getLogs().map(log => ({
+        ...log,
+        displayTime: formatTimestamp(log.time)
+      }));
       this.setData({ errorLogs: logs });
     } catch (err) {
       showError("读取日志失败", "profile.logs.load", err);
     }
-  },
-  handleBack() {
-    wx.navigateBack({ delta: 1 });
-  },
-  handleOpen(e) {
-    const { id } = e.currentTarget.dataset;
-    if (id) {
-      wx.navigateTo({ url: `/pages/activity/detail?id=${id}` });
-    }
-  },
-  handleToggleAttend(e) {
-    const { id } = e.currentTarget.dataset;
-    if (!id) return;
-
-    const attendedMap = wx.getStorageSync("attendedActivities") || {};
-    const nextAttended = !attendedMap[id];
-
-    if (nextAttended) {
-      attendedMap[id] = true;
-    } else {
-      delete attendedMap[id];
-    }
-    wx.setStorage({ key: "attendedActivities", data: attendedMap });
-
-    const signedList = this.data.signedList.map(item =>
-      item.id === id
-        ? {
-            ...item,
-            attended: nextAttended,
-            status: nextAttended ? "已报名｜已到场" : "已报名"
-          }
-        : item
-    );
-
-    const totalAttended = signedList.filter(item => item.attended).length;
-    const attendanceRate = signedList.length
-      ? `${Math.round((totalAttended / signedList.length) * 100)}%`
-      : "0%";
-
-    this.setData({
-      signedList,
-      summary: {
-        ...this.data.summary,
-        totalSignups: signedList.length,
-        totalAttended,
-        attendanceRate
-      }
-    });
-
-    wx.showToast({
-      title: nextAttended ? "已标记到场" : "已取消到场",
-      icon: "none"
-    });
-  },
-  handleBackupData() {
-    const payload = {
-      signedActivities: wx.getStorageSync("signedActivities") || {},
-      waitlistActivities: wx.getStorageSync("waitlistActivities") || {},
-      attendedActivities: wx.getStorageSync("attendedActivities") || {},
-      customActivities: wx.getStorageSync("customActivities") || []
-    };
-    wx.setClipboardData({
-      data: JSON.stringify(payload, null, 2),
-      success: () => wx.showToast({ title: "数据已复制", icon: "none" }),
-      fail: () => wx.showToast({ title: "复制失败", icon: "none" })
-    });
-  },
-  handleRestoreData() {
-    wx.showModal({
-      title: "恢复数据",
-      content: "请粘贴之前备份的 JSON 数据。",
-      editable: true,
-      placeholderText: "粘贴 JSON 字符串",
-      confirmText: "恢复",
-      success: res => {
-        if (!res.confirm || !res.content) return;
-        try {
-          const parsed = JSON.parse(res.content);
-          if (parsed.customActivities) {
-            wx.setStorageSync("customActivities", parsed.customActivities);
-          }
-          if (parsed.signedActivities) {
-            wx.setStorageSync("signedActivities", parsed.signedActivities);
-          }
-          if (parsed.waitlistActivities) {
-            wx.setStorageSync("waitlistActivities", parsed.waitlistActivities);
-          }
-          if (parsed.attendedActivities) {
-            wx.setStorageSync("attendedActivities", parsed.attendedActivities);
-          }
-          wx.showToast({ title: "恢复完成", icon: "none" });
-          this.onShow();
-        } catch (err) {
-          wx.showToast({ title: "数据格式错误", icon: "none" });
-        }
-      }
-    });
   },
   handleToggleLogPanel() {
     this.setData({ showLogPanel: !this.data.showLogPanel });
@@ -254,15 +189,35 @@ Page({
     this.setData({ errorLogs: [], showLogPanel: false });
     wx.showToast({ title: "已清空日志", icon: "none" });
   },
-  filters: {
-    formatTime(timestamp) {
-      const date = new Date(timestamp);
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      const h = String(date.getHours()).padStart(2, "0");
-      const min = String(date.getMinutes()).padStart(2, "0");
-      return `${y}-${m}-${d} ${h}:${min}`;
+  handleToggleAttend(e) {
+    const { id } = e.currentTarget.dataset;
+    if (!id) return;
+
+    const raw = wx.getStorageSync("attendedActivities");
+    let map = {};
+
+    if (Array.isArray(raw)) {
+      raw.forEach(entry => {
+        if (typeof entry === "string") {
+          map[entry] = true;
+        } else if (entry && typeof entry === "object") {
+          const key = entry._id || entry.id || entry.activityId;
+          if (key) map[key] = entry.active !== false;
+        }
+      });
+    } else if (raw && typeof raw === "object") {
+      map = { ...raw };
     }
+
+    if (map[id]) {
+      delete map[id];
+      wx.showToast({ title: "已取消到场", icon: "none" });
+    } else {
+      map[id] = true;
+      wx.showToast({ title: "已标记到场", icon: "none" });
+    }
+
+    wx.setStorageSync("attendedActivities", map);
+    this.updateAnalytics();
   }
 });

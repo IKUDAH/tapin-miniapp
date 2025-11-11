@@ -250,6 +250,9 @@ Page({
     wx.navigateTo({ url: `/pages/activity/detail?id=${id}` });
   },
   handleGoCreate() {
-    wx.navigateTo({ url: "/pages/activity/create" });
+    wx.navigateTo({
+      url: "/pages/activity/create",
+      fail: () => showError("页面暂不可用", "list.handleGoCreateFail")
+    });
   }
 });

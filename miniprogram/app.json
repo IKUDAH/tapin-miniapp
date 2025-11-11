@@ -1,13 +1,18 @@
 {
   "cloud": true,
   "pages": [
+    "pages/index/index",
     "pages/activity/list",
     "pages/activity/detail",
     "pages/activity/create",
-    "pages/activity/poster",
     "pages/activity/calendar",
-    "pages/team/home",
-    "pages/me/home"
+    "pages/me/index",
+    "pages/profile/settings",
+    "pages/team/home/home",
+    "pages/team/members/members",
+    "pages/team/rankings/rankings",
+    "pages/team/settings/settings",
+    "pages/team/create/create"
   ],
   "tabBar": {
     "color": "#9ca3af",
@@ -16,8 +21,14 @@
     "borderStyle": "white",
     "list": [
       { "pagePath": "pages/activity/list", "text": "活动" },
-      { "pagePath": "pages/team/home", "text": "球队" },
-      { "pagePath": "pages/me/home", "text": "我的" }
+      {
+        "pagePath": "pages/team/home/home",
+        "text": "球队"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的"
+      }
     ]
   },
   "style": "v2",

@@ -1,0 +1,64 @@
+<!-- TODO: 接口对接阶段替换为云端数据 -->
+<!-- TODO: listTeamMembers、inviteMember、setAdmin 对接云端 -->
+<view class="page">
+  <view class="header">
+    <view class="title">球队成员</view>
+    <button
+      wx:if="{{isAdmin}}"
+      class="manage-btn"
+      bindtap="handleToggleManage"
+    >
+      {{isManaging ? "完成" : "管理"}}
+    </button>
+  </view>
+
+  <view wx:if="{{isAdmin}}" class="admin-actions">
+    <button class="invite-btn" bindtap="handleInvite">邀请成员</button>
+  </view>
+
+  <view class="search-bar">
+    <input
+      class="search-input"
+      type="text"
+      placeholder="搜索成员昵称"
+      confirm-type="search"
+      value="{{searchValue}}"
+      bindinput="handleSearchInput"
+    />
+    <button
+      wx:if="{{searchValue}}"
+      class="search-clear"
+      bindtap="handleClearSearch"
+    >
+      清空
+    </button>
+  </view>
+
+  <view class="member-list">
+    <block wx:for="{{filteredMembers}}" wx:key="id">
+      <view
+        class="member-item {{isManaging ? 'managing' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="handleMemberAction"
+      >
+        <image class="avatar" src="{{item.avatar}}" mode="aspectFill" />
+        <view class="info">
+          <view class="row">
+            <text class="name">{{item.name}}</text>
+            <role-badge wx:if="{{item.roleLabel}}" text="{{item.roleLabel}}" />
+          </view>
+          <view class="attend">
+            <text class="attend-title">最近出勤</text>
+            <view class="dots">
+              <block wx:for="{{item.recentAttend || []}}" wx:key="index" wx:for-item="flag">
+                <text class="dot {{flag ? 'on' : 'off'}}">{{flag ? "●" : "○"}}</text>
+              </block>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{isManaging}}" class="manage-indicator">⋯</view>
+      </view>
+    </block>
+    <empty wx:if="{{!filteredMembers.length}}" text="暂无成员" />
+  </view>
+</view>

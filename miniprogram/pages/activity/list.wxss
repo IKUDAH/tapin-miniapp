@@ -267,3 +267,31 @@
   background: #0f172a;
   color: #ffffff;
 }
+
+.summary-bar {
+  margin: 24rpx 0;
+  display: flex;
+  gap: 20rpx;
+}
+
+.summary-item {
+  flex: 1;
+  background: #f1f5f9;
+  border-radius: 24rpx;
+  padding: 28rpx 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.summary-number {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.summary-label {
+  font-size: 26rpx;
+  color: #64748b;
+}

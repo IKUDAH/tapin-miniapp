@@ -41,74 +41,127 @@
 }
 
 .page {
+  min-height: 100vh;
   padding: 32rpx;
   display: flex;
   flex-direction: column;
-  gap: 32rpx;
+  gap: 24rpx;
+  background: var(--color-page-bg, #f5f5f5);
 }
 
-.hero {
-  background: linear-gradient(135deg, #0f172a, #1d4ed8);
-  border-radius: 28rpx;
-  padding: 48rpx 40rpx;
-  color: #f9fafb;
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24rpx;
+}
+
+.team-info {
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
-  box-shadow: 0 20rpx 40rpx rgba(15, 23, 42, 0.2);
+  gap: 8rpx;
 }
 
-.name {
-  font-size: 40rpx;
+.team-name {
+  font-size: 36rpx;
   font-weight: 700;
+  color: var(--color-title, #111827);
 }
 
-.slogan {
-  font-size: 28rpx;
-  color: rgba(249, 250, 251, 0.8);
-}
-
-.meta {
+.team-slogan {
   font-size: 26rpx;
-  color: rgba(249, 250, 251, 0.7);
+  color: var(--color-subtitle, #475569);
+}
+
+.team-meta {
+  font-size: 24rpx;
+  color: var(--color-muted, #94a3b8);
+}
+
+.icon-button {
+  border: 0;
+  background: var(--color-surface, #ffffff);
+  border-radius: var(--radius-full, 999rpx);
+  padding: 12rpx 24rpx;
+  font-size: 28rpx;
+  box-shadow: var(--shadow-soft, 0 12rpx 24rpx rgba(15, 23, 42, 0.06));
+}
+
+.status-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--color-warning-surface, #fef3c7);
+  color: var(--color-warning-text, #92400e);
+  padding: 24rpx;
+  border-radius: var(--radius-lg, 24rpx);
+  gap: 16rpx;
+}
+
+.apply-btn {
+  background: var(--color-warning-highlight, #f59e0b);
+  color: #ffffff;
+  border-radius: var(--radius-full, 999rpx);
+  padding: 0 28rpx;
+  font-size: 24rpx;
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: 24rpx;
+  gap: 20rpx;
 }
 
 .section-title {
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 600;
-  color: #111827;
+  color: var(--color-title, #111827);
 }
 
-.card {
-  background-color: #ffffff;
-  border-radius: 24rpx;
-  padding: 28rpx 32rpx;
-  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.08);
+.activity-card {
+  background: var(--color-surface, #ffffff);
+  border-radius: var(--radius-lg, 24rpx);
+  padding: 28rpx;
   display: flex;
   flex-direction: column;
   gap: 12rpx;
+  box-shadow: var(--shadow-soft, 0 12rpx 24rpx rgba(15, 23, 42, 0.06));
 }
 
-.card-title {
+.activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.activity-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #111827;
+  color: var(--color-title, #111827);
+  flex: 1;
 }
 
-.card-meta {
-  font-size: 26rpx;
-  color: #6b7280;
+.activity-meta {
+  font-size: 24rpx;
+  color: var(--color-subtitle, #475569);
+}
+
+.primary-btn {
+  background: var(--color-primary, #0f172a);
+  color: #ffffff;
+  border-radius: var(--radius-full, 999rpx);
+  padding: 0 32rpx;
+  font-size: 24rpx;
 }
 
 .empty {
-  font-size: 26rpx;
-  color: #9ca3af;
   text-align: center;
-  padding: 32rpx;
+  padding: 60rpx 0;
+  color: var(--color-muted, #94a3b8);
+  font-size: 26rpx;
 }
+
+/* TODO: 接口对接阶段替换为云端数据 */
+/* TODO: getTeam、listTeamActivities 对接云端 */
+@import "../../../styles/vars.wxss";

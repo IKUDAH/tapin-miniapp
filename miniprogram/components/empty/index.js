@@ -1,2 +1,19 @@
-// 该文件是空状态组件的逻辑代码
-// 目前未实现任何功能，留待后续开发使用。
+// TODO: 接口对接阶段替换为云端数据
+Component({
+  properties: {
+    text: {
+      type: String,
+      value: ""
+    },
+    actionText: {
+      type: String,
+      value: ""
+    }
+  },
+  methods: {
+    handleAction() {
+      if (!this.data.actionText) return;
+      this.triggerEvent("action");
+    }
+  }
+});

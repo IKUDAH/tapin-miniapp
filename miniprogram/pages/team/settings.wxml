@@ -1,0 +1,89 @@
+<!-- filepath: /Users/ikudah/Documents/TapIn/miniprogram/pages/team/settings.wxml -->
+<!-- TODO: 接口对接阶段替换为云端数据 -->
+<!-- TODO: updateTeam、setAdmin、transferOwner、disbandTeam 对接云端 -->
+<view class="page">
+  <view class="card">
+    <view class="field">
+      <view class="label">球队名称</view>
+      <input
+        class="input"
+        type="text"
+        maxlength="24"
+        placeholder="输入球队名称"
+        value="{{form.name}}"
+        data-field="name"
+        bindinput="handleInput"
+      />
+    </view>
+
+    <view class="field">
+      <view class="label">球队简介</view>
+      <textarea
+        class="textarea"
+        placeholder="简单介绍球队亮点"
+        value="{{form.description}}"
+        data-field="description"
+        bindinput="handleInput"
+        auto-height
+        show-confirm-bar="false"
+      />
+    </view>
+
+    <view class="field">
+      <view class="label">加入方式</view>
+      <radio-group
+        class="radio-group"
+        bindchange="handleJoinPolicyChange"
+      >
+        <label
+          class="radio-item {{form.joinPolicy === item.value ? 'active' : ''}}"
+          wx:for="{{joinPolicyOptions}}"
+          wx:key="value"
+        >
+          <radio value="{{item.value}}" checked="{{form.joinPolicy === item.value}}" />
+          <text>{{item.label}}</text>
+        </label>
+      </radio-group>
+    </view>
+
+    <view class="field switch-field">
+      <view class="label">允许非成员报名</view>
+      <switch
+        checked="{{form.allowGuestSignup}}"
+        bindchange="handleToggleAllowGuest"
+      />
+    </view>
+  </view>
+
+  <view class="actions">
+    <button class="outline-btn" bindtap="handleManageAdmins">管理管理员</button>
+    <button class="primary-btn" bindtap="handleSave">保存</button>
+  </view>
+
+  <view
+    wx:if="{{showAdminModal}}"
+    class="modal-backdrop"
+    bindtap="handleCloseAdminModal"
+  >
+    <view class="modal" catchtap="noop">
+      <view class="modal-header">
+        <view class="modal-title">管理员与成员</view>
+        <button class="close-btn" size="mini" bindtap="handleCloseAdminModal">关闭</button>
+      </view>
+      <view class="modal-body">
+        <block wx:if="{{adminMembers.length}}">
+          <block wx:for="{{adminMembers}}" wx:key="id">
+            <view class="member-item">
+              <image class="avatar" src="{{item.avatar}}" mode="aspectFill" />
+              <view class="member-info">
+                <view class="member-name">{{item.name}}</view>
+                <view wx:if="{{item.roleLabel}}" class="member-role">{{item.roleLabel}}</view>
+              </view>
+            </view>
+          </block>
+        </block>
+        <view wx:else class="empty">暂无成员</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,11 +1,28 @@
 /* 该文件用于定义空状态组件的样式 */ 
 
 .empty {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    color: #999;
-    font-size: 16px;
-    text-align: center;
+  width: 100%;
+  padding: 80rpx 24rpx;
+  border-radius: 24rpx;
+  background: #f8fafc;
+  color: #94a3b8;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  align-items: center;
+  justify-content: center;
+}
+
+.message {
+  font-size: 28rpx;
+  line-height: 1.4;
+}
+
+.action-btn {
+  padding: 18rpx 48rpx;
+  border-radius: 999rpx;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 26rpx;
 }

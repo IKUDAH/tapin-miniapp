@@ -1,0 +1,84 @@
+<!-- TODO: 接口对接阶段替换为云端数据；getTeam、getMembers 对接云端 -->
+<view class="page">
+  <view class="card team-card">
+    <view class="team-header">
+      <image
+        class="team-logo"
+        src="{{team.logo || 'https://dummyimage.com/200x200/0f172a/ffffff&text=Team'}}"
+        mode="aspectFill"
+      />
+      <view class="team-text">
+        <view class="team-name">{{team.name || "未命名球队"}}</view>
+        <view class="team-desc">{{team.description || "尚未填写球队简介"}}</view>
+      </view>
+      <button class="share-btn" open-type="share">分享</button>
+    </view>
+    <button
+      wx:if="{{isAdmin}}"
+      class="top-settings"
+      size="mini"
+      bindtap="handleGoSettings"
+    >
+      设置
+    </button>
+  </view>
+
+  <view class="card info-card">
+    <view class="info-row">
+      <view class="info-item">
+        <view class="info-label">成员总数</view>
+        <view class="info-value">{{memberCount}}</view>
+      </view>
+      <view class="info-item">
+        <view class="info-label">我的角色</view>
+        <view class="info-tag">{{myRole}}</view>
+      </view>
+    </view>
+    <view class="info-row">
+      <view class="info-item">
+        <view class="info-label">创建时间</view>
+        <view class="info-sub">{{createdAt}}</view>
+      </view>
+      <view class="info-item">
+        <view class="info-label">主场</view>
+        <view class="info-sub">{{homeCourt}}</view>
+      </view>
+    </view>
+    <button
+      wx:if="{{joinButtonText}}"
+      class="primary-btn"
+      bindtap="handleJoin"
+    >
+      {{joinButtonText}}
+    </button>
+  </view>
+
+  <view class="card members-card" bindtap="handleGoMembers">
+    <view class="section-title">
+      <view>成员概览</view>
+      <view class="link-text">查看全部</view>
+    </view>
+    <view class="avatars">
+      <block wx:for="{{membersPreview}}" wx:key="id">
+        <image class="avatar" src="{{item.avatar}}" mode="aspectFill" />
+      </block>
+      <view wx:if="{{!membersPreview.length}}" class="empty-hint">暂无成员</view>
+    </view>
+  </view>
+
+  <view class="card shortcuts-card">
+    <view class="section-title">快捷入口</view>
+    <view class="shortcut-grid">
+      <block wx:for="{{shortcuts}}" wx:key="key">
+        <view
+          class="shortcut-item"
+          data-url="{{item.url}}"
+          bindtap="handleShortcutTap"
+        >
+          <view class="shortcut-icon">{{item.icon}}</view>
+          <view class="shortcut-label">{{item.label}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

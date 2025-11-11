@@ -1,0 +1,2 @@
+<!-- TODO: 接口对接阶段替换为云端数据 -->
+<view wx:if="{{text}}" class="badge">{{text}}</view>
