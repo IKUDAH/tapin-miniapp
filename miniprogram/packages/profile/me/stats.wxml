@@ -1,90 +1,124 @@
+<!-- TODO: 接口对接阶段替换为云端数据；getSignupHistory、getAttendanceHistory 对接云端 -->
 <view class="page">
-  <!-- 顶部 KPI -->
-  <view class="kpi-row">
-    <view class="kpi-card">
-      <view class="kpi-value">{{summary.totalSigned}}</view>
-      <view class="kpi-label">累计报名</view>
-    </view>
-    <view class="kpi-card">
-      <view class="kpi-value">{{summary.attendedCount}}</view>
-      <view class="kpi-label">实际出席</view>
-    </view>
-    <view class="kpi-card">
-      <view class="kpi-value">{{summary.conversionRate}}</view>
-      <view class="kpi-label">到场率</view>
-    </view>
-  </view>
-
-  <view class="section">
-    <view class="section-title">我的报名</view>
-    <block wx:if="{{signedList.length}}">
-      <block wx:for="{{signedList}}" wx:key="_id">
-        <view class="record-card">
-          <view class="record-title">{{item.title}}</view>
-          <view class="record-meta">{{item.startAt}} ｜ {{item.venue}}</view>
-          <view class="record-status {{item.isAttended ? 'attended' : ''}}">{{item.status}}</view>
-          <button
-            class="mini mark-btn {{item.isAttended ? 'cancel' : 'mark'}}"
-            data-id="{{item._id}}"
-            bindtap="handleToggleAttend"
-          >
-            {{item.isAttended ? "取消到场" : "标记到场"}}
-          </button>
+  <block wx:if="{{mode === 'signups'}}">
+    <view class="card hero-card">
+      <view class="hero-header">
+        <view>
+          <view class="hero-title">我的报名</view>
+          <view class="hero-sub">共报名 {{summary.total || 0}} 场</view>
         </view>
-      </block>
-    </block>
-    <view wx:else class="empty-tip">暂无报名记录</view>
-  </view>
-
-  <view class="section analytics">
-    <view class="section-title">运营概览</view>
-    <view class="analytics-grid">
-      <view class="metric-card">
-        <view class="metric-value">{{insights.upcomingSigned}}</view>
-        <view class="metric-label">即将参加</view>
+        <button class="hero-btn" bindtap="handleSearchTap">搜索活动</button>
       </view>
-      <view class="metric-card">
-        <view class="metric-value">{{insights.waitlistCount}}</view>
-        <view class="metric-label">候补记录</view>
-      </view>
-      <view class="metric-card">
-        <view class="metric-value">{{insights.customActivities}}</view>
-        <view class="metric-label">自建活动</view>
-      </view>
-    </view>
-    <view wx:if="{{insights.nextActivity}}" class="next-activity">
-      <view class="next-title">最近一场活动</view>
-      <view class="next-info">{{insights.nextActivity.title}}</view>
-      <view class="next-meta">{{insights.nextActivity.startAt}} ｜ {{insights.nextActivity.venue}}</view>
-    </view>
-    <view wx:else class="next-empty">暂无即将开始的活动</view>
-  </view>
-
-  <view class="section">
-    <view class="section-title">错误日志</view>
-    <view class="log-actions">
-      <button class="outline" bindtap="handleToggleLogPanel">
-        {{showLogPanel ? "收起日志" : "查看日志"}}
-      </button>
-      <button class="danger" bindtap="handleClearLogs" wx:if="{{errorLogs.length}}">清空日志</button>
-    </view>
-    <view wx:if="{{showLogPanel}}">
-      <view wx:if="{{errorLogs.length}}" class="log-list">
-        <block wx:for="{{errorLogs}}" wx:key="time">
-          <view class="log-item">
-            <view class="log-time">{{item.displayTime}}</view>
-            <view class="log-source">{{item.source}}</view>
-            <view class="log-message">{{item.message}}</view>
-            <view wx:if="{{item.stack}}" class="log-stack">{{item.stack}}</view>
+      <view class="hero-stats">
+        <block wx:for="{{summaryFields}}" wx:key="key">
+          <view class="hero-stat">
+            <view class="hero-value {{item.valueClass}}">{{summary[item.key] || 0}}</view>
+            <view class="hero-label">{{item.label}}</view>
           </view>
         </block>
       </view>
-      <view wx:else class="log-empty">暂无错误记录</view>
+      <view class="hero-filters">
+        <block wx:for="{{filters}}" wx:key="key">
+          <button
+            class="chip {{activeFilter === item.key ? 'active' : ''}}"
+            size="mini"
+            data-key="{{item.key}}"
+            bindtap="handleFilterTap"
+          >
+            {{item.label}}
+          </button>
+        </block>
+      </view>
     </view>
-  </view>
 
-  <view class="summary-item">
-    <view class="number">{{summary.waitlistCount || 0}}</view>
-    <view class="label">候补中</view>
-  </view>
+    <block wx:if="{{highlight}}">
+      <view class="card highlight-card" data-id="{{highlight.id}}" bindtap="handleOpenDetail">
+        <view class="highlight-badge {{highlight.statusClass}}">{{highlight.statusLabel}}</view>
+        <view class="highlight-title">{{highlight.title}}</view>
+        <view class="highlight-meta">{{highlight.date}} {{highlight.time}} · {{highlight.team}}</view>
+      </view>
+    </block>
+
+    <view class="card list-card" wx:if="{{displayRecords.length}}">
+      <block wx:for="{{displayRecords}}" wx:key="id">
+        <view class="list-item" data-id="{{item.id}}" bindtap="handleOpenDetail">
+          <view class="list-main">
+            <view class="list-title">{{item.title}}</view>
+            <view class="list-meta">{{item.date}} {{item.time}} · {{item.team}}</view>
+          </view>
+          <view class="list-status {{item.statusClass}}">{{item.statusLabel}}</view>
+        </view>
+      </block>
+    </view>
+
+    <view class="empty" wx:if="{{!highlight && !displayRecords.length}}">
+      <view class="empty-illustration">📝</view>
+      <view class="empty-title">暂未报名任何活动</view>
+      <view class="empty-desc">去活动页搜索并报名你喜欢的赛事。</view>
+      <button class="empty-btn" bindtap="handleSearchTap">搜索活动</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="card summary-card">
+      <view class="summary-header">
+        <view class="summary-title">{{summaryTitle}}</view>
+        <picker
+          class="summary-picker"
+          mode="selector"
+          range="{{rangeOptions}}"
+          value="{{rangeIndex}}"
+          bindchange="handleRangeChange"
+        >
+          <view class="picker-display">
+            <text>{{rangeOptions[rangeIndex]}}</text>
+            <text class="picker-icon">⌄</text>
+          </view>
+        </picker>
+      </view>
+      <view class="summary-ring">
+        <view class="ring-value">{{summary.rate || "0%"}}</view>
+        <view class="ring-label">出勤率</view>
+      </view>
+      <view class="summary-stats">
+        <block wx:for="{{summaryFields}}" wx:key="key">
+          <view class="summary-stat">
+            <view class="summary-value {{item.valueClass}}">{{summary[item.key] || 0}}</view>
+            <view class="summary-label">{{item.label}}</view>
+          </view>
+        </block>
+      </view>
+      <view class="summary-filters">
+        <block wx:for="{{filters}}" wx:key="key">
+          <button
+            class="chip {{activeFilter === item.key ? 'active' : ''}}"
+            size="mini"
+            data-key="{{item.key}}"
+            bindtap="handleFilterTap"
+          >
+            {{item.label}}
+          </button>
+        </block>
+      </view>
+    </view>
+
+    <view class="card list-card">
+      <block wx:if="{{displayRecords.length}}">
+        <block wx:for="{{displayRecords}}" wx:key="id">
+          <view class="list-item" data-id="{{item.id}}" bindtap="handleOpenDetail">
+            <view class="list-main">
+              <view class="list-title">{{item.title}}</view>
+              <view class="list-meta">{{item.date}} {{item.time}} · {{item.team}}</view>
+            </view>
+            <view class="list-status {{item.statusClass}}">{{item.statusLabel}}</view>
+          </view>
+        </block>
+      </block>
+      <view class="empty" wx:else>
+        <view class="empty-illustration">📊</view>
+        <view class="empty-title">暂无出勤记录</view>
+        <view class="empty-desc">活动完成后会自动生成出勤明细。</view>
+      </view>
+    </view>
+  </block>
 </view>

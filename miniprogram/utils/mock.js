@@ -5,7 +5,7 @@ const mockTeams = [
     id: "t1",
     name: "TapIn United",
     slogan: "一起热爱 · 一起进球",
-    memberCount: 18,
+    memberCount: 25,
     isMember: true,
     isAdmin: true
   },

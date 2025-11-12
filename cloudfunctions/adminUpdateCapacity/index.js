@@ -16,12 +16,3 @@ exports.main = async (event, context) => {
     message: "adminUpdateCapacity 占位响应"
   };
 };
-
-Component({
-  properties: {
-    text: {
-      type: String,
-      value: ""
-    }
-  }
-});

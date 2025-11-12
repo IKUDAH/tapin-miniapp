@@ -1,37 +1,51 @@
-/* // TODO: 接口对接阶段替换为云端数据 */
+/* TODO: 接口对接阶段替换为云端数据；getProfileSummary、getMyActivities 对接云端 */
 @import "../../styles/vars.wxss";
 
 .page {
   min-height: 100vh;
   padding: 32rpx;
+  box-sizing: border-box;
   background: var(--color-page-bg, #f5f5f5);
   display: flex;
   flex-direction: column;
   gap: 24rpx;
 }
 
-.profile-card {
-  display: flex;
-  gap: 24rpx;
-  padding: 28rpx;
+.profile-card,
+.quick-card,
+.tool-card {
   background: var(--color-surface, #ffffff);
   border-radius: var(--radius-lg, 24rpx);
   box-shadow: var(--shadow-soft, 0 12rpx 24rpx rgba(15, 23, 42, 0.06));
+  padding: 28rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.profile-card {
+  background: linear-gradient(140deg, #f8fafc 0%, #eef2ff 100%);
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
 }
 
 .avatar {
   width: 120rpx;
   height: 120rpx;
-  border-radius: 50%;
-  background: #e2e8f0;
+  border-radius: 28rpx;
+  object-fit: cover;
+  box-shadow: 0 6rpx 14rpx rgba(15, 23, 42, 0.12);
 }
 
 .info {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
-  justify-content: center;
+  gap: 6rpx;
 }
 
 .name {
@@ -50,100 +64,88 @@
   color: var(--color-muted, #94a3b8);
 }
 
+.settings-tip {
+  padding: 10rpx 22rpx;
+  border-radius: var(--radius-full, 999rpx);
+  background: rgba(15, 23, 42, 0.08);
+  font-size: 24rpx;
+  color: var(--color-primary, #0f172a);
+}
+
 .stats-row {
   display: flex;
   gap: 16rpx;
+  padding: 18rpx;
+  border-radius: var(--radius-md, 20rpx);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(6rpx);
 }
 
-.stat-item {
+.stat {
   flex: 1;
-  background: var(--color-surface, #ffffff);
-  border-radius: var(--radius-lg, 24rpx);
-  padding: 24rpx 0;
-  text-align: center;
-  box-shadow: var(--shadow-soft, 0 12rpx 24rpx rgba(15, 23, 42, 0.06));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
 }
 
 .stat-value {
-  font-size: 36rpx;
+  font-size: 32rpx;
   font-weight: 700;
   color: var(--color-title, #111827);
 }
 
 .stat-label {
-  margin-top: 8rpx;
   font-size: 24rpx;
-  color: var(--color-subtitle, #475569);
+  color: var(--color-muted, #94a3b8);
 }
 
-.section {
-  display: flex;
-  flex-direction: column;
+.quick-card {
+  flex-direction: row;
   gap: 16rpx;
 }
 
-.section-title {
+.quick-item {
+  flex: 1;
+  background: var(--color-fill-muted, #f1f5f9);
+  border-radius: var(--radius-md, 20rpx);
+  padding: 18rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  color: var(--color-title, #111827);
+}
+
+.quick-icon {
+  font-size: 34rpx;
+}
+
+.quick-text {
+  font-size: 24rpx;
+}
+
+.tool-card {
+  gap: 0;
+}
+
+.tool-item {
+  padding: 24rpx 28rpx;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.tool-item:last-child {
+  border-bottom: none;
+}
+
+.tool-title {
   font-size: 28rpx;
   font-weight: 600;
   color: var(--color-title, #111827);
 }
 
-.action-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16rpx;
-}
-
-.action-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12rpx;
-  padding: 36rpx 0;
-  background: var(--color-surface, #ffffff);
-  border-radius: var(--radius-lg, 24rpx);
-  box-shadow: var(--shadow-soft, 0 12rpx 24rpx rgba(15, 23, 42, 0.06));
-  font-size: 26rpx;
-  color: var(--color-title, #111827);
-}
-
-.icon {
-  font-size: 40rpx;
-}
-
-.tool-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12rpx;
-}
-
-.tool-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 24rpx;
-  background: var(--color-surface, #ffffff);
-  border-radius: var(--radius-lg, 24rpx);
-  box-shadow: var(--shadow-soft, 0 12rpx 24rpx rgba(15, 23, 42, 0.06));
-}
-
-.tool-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-
-.tool-title {
-  font-size: 28rpx;
-  color: var(--color-title, #111827);
-}
-
 .tool-desc {
+  margin-top: 8rpx;
   font-size: 24rpx;
   color: var(--color-subtitle, #475569);
-}
-
-.chevron {
-  font-size: 32rpx;
-  color: var(--color-muted, #94a3b8);
 }

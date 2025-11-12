@@ -19,7 +19,7 @@
       size="mini"
       bindtap="handleGoSettings"
     >
-      设置
+     编辑
     </button>
   </view>
 

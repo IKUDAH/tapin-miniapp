@@ -1,223 +1,211 @@
-const { activities: activitySeeds } = require("../../../utils/activity");
-const { showError, getLogs, clearLogs } = require("../../../utils/feedback");
+// TODO: 接口对接阶段替换为云端数据；getSignupHistory、getAttendanceHistory 对接云端
+const RANGE_OPTIONS = ["近 30 天", "本赛季", "全部时间"];
 
-const parseStart = val => {
-  if (!val || val === "待定") return null;
-  const normalized = val.replace("T", " ").trim();
-  let stamp = Date.parse(normalized.replace(/-/g, "/"));
-  if (Number.isNaN(stamp)) {
-    const [datePart, timePart = "00:00"] = normalized.split(" ");
-    const [y, m, d] = datePart.split(/[-/]/).map(Number);
-    if (!y || !m || !d) return null;
-    const [h = 0, mi = 0] = timePart.split(":").map(Number);
-    stamp = new Date(y, m - 1, d, h, mi, 0, 0).getTime();
-  }
-  return Number.isNaN(stamp) ? null : stamp;
+const SIGNUP_STATUS_META = {
+  confirmed: { label: "已确认", className: "confirmed" },
+  pending: { label: "待确认", className: "pending" },
+  canceled: { label: "已取消", className: "canceled" }
 };
 
-const formatTimestamp = timestamp => {
-  if (!timestamp) return "";
-  const date = new Date(timestamp);
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  const h = String(date.getHours()).padStart(2, "0");
-  const mi = String(date.getMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${h}:${mi}`;
+const ATTEND_STATUS_META = {
+  present: { label: "出勤", className: "present" },
+  standby: { label: "候补", className: "standby" },
+  absent: { label: "缺席", className: "absent" }
 };
 
-const normalizeIds = data => {
-  if (!data) return [];
-  if (Array.isArray(data)) {
-    return data
-      .map(item => {
-        if (typeof item === "string") return item;
-        if (item && typeof item === "object") return item._id || item.id || item.activityId;
-        return "";
-      })
-      .filter(Boolean);
+const mockSignups = () => [
+  { id: "s1", title: "TapIn 周末联赛第 8 轮", date: "2024-10-20", time: "18:00", team: "TapIn United", status: "confirmed" },
+  { id: "s2", title: "TapIn 训练营", date: "2024-10-12", time: "20:00", team: "TapIn United", status: "pending" },
+  { id: "s3", title: "嘉年华友谊赛", date: "2024-09-25", time: "19:30", team: "TapIn United", status: "confirmed" },
+  { id: "s4", title: "社区公益赛", date: "2024-09-10", time: "17:30", team: "TapIn United", status: "canceled" }
+];
+
+const mockAttendance = () => [
+  { id: "a1", title: "周末联赛第 7 轮", date: "2024-10-06", time: "18:00", team: "TapIn United", status: "present" },
+  { id: "a2", title: "周中训练", date: "2024-09-29", time: "20:00", team: "TapIn United", status: "standby" },
+  { id: "a3", title: "城市杯四强赛", date: "2024-09-22", time: "19:00", team: "TapIn United", status: "present" },
+  { id: "a4", title: "嘉年华友谊赛", date: "2024-09-15", time: "17:30", team: "TapIn United", status: "absent" }
+];
+
+const MODE_CONFIG = {
+  signups: {
+    navTitle: "我的报名",
+    summaryTitle: "报名概览",
+    filters: [
+      { key: "all", label: "全部" },
+      { key: "confirmed", label: "已确认" },
+      { key: "pending", label: "待确认" },
+      { key: "canceled", label: "已取消" }
+    ],
+    summaryFields: [
+      { key: "confirmed", label: "已确认", valueClass: "confirmed" },
+      { key: "pending", label: "待确认", valueClass: "pending" },
+      { key: "canceled", label: "已取消", valueClass: "canceled" }
+    ],
+    statusMeta: SIGNUP_STATUS_META,
+    positiveStatuses: ["confirmed"],
+    fetcher: mockSignups
+  },
+  attendance: {
+    navTitle: "出勤记录",
+    summaryTitle: "出勤概览",
+    filters: [
+      { key: "all", label: "全部" },
+      { key: "present", label: "出勤" },
+      { key: "standby", label: "候补" },
+      { key: "absent", label: "缺席" }
+    ],
+    summaryFields: [
+      { key: "present", label: "出勤", valueClass: "present" },
+      { key: "standby", label: "候补", valueClass: "standby" },
+      { key: "absent", label: "缺席", valueClass: "absent" }
+    ],
+    statusMeta: ATTEND_STATUS_META,
+    positiveStatuses: ["present"],
+    fetcher: mockAttendance
   }
-  if (typeof data === "object") {
-    return Object.keys(data).filter(key => {
-      const value = data[key];
-      if (typeof value === "boolean") return value;
-      if (value && typeof value === "object") {
-        return value.active !== false;
-      }
-      return !!value;
-    });
-  }
-  return [];
+};
+
+const normalizeMode = mode =>
+  String(mode || "")
+    .trim()
+    .toLowerCase() === "attendance"
+    ? "attendance"
+    : "signups";
+
+const parseDate = str => {
+  if (!str) return null;
+  const normalized = str.replace(/-/g, "/");
+  const date = new Date(normalized);
+  return Number.isNaN(date.getTime()) ? null : date;
 };
 
 Page({
   data: {
-    summary: {
-      totalSigned: 0,
-      attendedCount: 0,
-      conversionRate: "0%"
-    },
-    insights: {
-      upcomingSigned: 0,
-      waitlistCount: 0,
-      customActivities: 0,
-      nextActivity: null
-    },
-    errorLogs: [],
-    showLogPanel: false,
-    signedList: [],
-    waitlistList: []
+    mode: "signups",
+    summaryTitle: "",
+    highlight: null,
+    rangeOptions: RANGE_OPTIONS,
+    rangeIndex: 0,
+    filters: [],
+    activeFilter: "all",
+    summaryFields: [],
+    statusMeta: {},
+    positiveStatuses: [],
+    summary: { total: 0, rate: "0%" },
+    records: [],
+    displayRecords: []
   },
-  onShow() {
-    this.updateAnalytics();
-    this.loadErrorLogs();
+
+  onLoad(options = {}) {
+    const mode = normalizeMode(options.mode);
+    const config = MODE_CONFIG[mode];
+    wx.setNavigationBarTitle({ title: config.navTitle });
+    this.setData(
+      {
+        mode,
+        summaryTitle: config.summaryTitle,
+        filters: config.filters,
+        summaryFields: config.summaryFields,
+        statusMeta: config.statusMeta,
+        positiveStatuses: config.positiveStatuses,
+        activeFilter: "all"
+      },
+      () => this.loadData(config)
+    );
   },
-  updateAnalytics() {
-    try {
-      const signedRaw = wx.getStorageSync("signedActivities");
-      const waitlistRaw = wx.getStorageSync("waitlistActivities");
-      const attendedRaw = wx.getStorageSync("attendedActivities");
-      const customRaw = wx.getStorageSync("customActivities");
 
-      const signedIds = normalizeIds(signedRaw);
-      const waitlistIds = normalizeIds(waitlistRaw);
-      const attendedIds = normalizeIds(attendedRaw);
-      const customActivities = Array.isArray(customRaw) ? customRaw : [];
+  loadData(config) {
+    const rows = (config.fetcher || (() => []))();
+    const decorated = rows
+      .map(item => ({
+        ...item,
+        dateObj: parseDate(item.date),
+        statusLabel: config.statusMeta[item.status]?.label || "未知",
+        statusClass: config.statusMeta[item.status]?.className || "neutral"
+      }))
+      .sort((a, b) => (b.dateObj || 0) - (a.dateObj || 0));
+    const summary = this.buildSummary(decorated, config.positiveStatuses);
+    this.setData(
+      {
+        records: decorated,
+        summary
+      },
+      () => this.applyFilter()
+    );
+  },
 
-      const signedIdSet = new Set(signedIds);
-      const waitlistIdSet = new Set(waitlistIds);
-      const attendedIdSet = new Set(attendedIds);
-
-      const allActivities = [
-        ...activitySeeds.map(item => ({ ...item, isCustom: false })),
-        ...customActivities.map(item => ({ ...item, isCustom: true }))
-      ];
-
-      const activityMap = allActivities.reduce((acc, item) => {
-        acc[item._id] = item;
+  buildSummary(list, positives) {
+    const totals = list.reduce(
+      (acc, item) => {
+        acc.total += 1;
+        acc[item.status] = (acc[item.status] || 0) + 1;
         return acc;
-      }, {});
+      },
+      { total: 0 }
+    );
+    const good = (positives || []).reduce((sum, key) => sum + (totals[key] || 0), 0);
+    const rate = totals.total ? Math.round((good / totals.total) * 100) : 0;
+    return { ...totals, total: totals.total, rate: `${rate}%` };
+  },
 
-      const now = Date.now();
-
-      const enhanceRecord = (activity, status, attended) => {
-        const stamp = parseStart(activity.startAt);
-        return {
-          _id: activity._id,
-          title: activity.title,
-          startAt: activity.startAt,
-          venue: activity.venue,
-          fee: activity.fee,
-          quota: activity.quota,
-          signed: activity.signed,
-          stamp,
-          isAttended: attended,
-          status: attended ? "已到场" : status
-        };
-      };
-
-      const signedRecords = signedIds
-        .map(id => activityMap[id])
-        .filter(Boolean)
-        .map(item => enhanceRecord(item, "已报名", attendedIdSet.has(item._id)))
-        .sort((a, b) => (a.stamp || Infinity) - (b.stamp || Infinity));
-
-      const waitlistRecords = waitlistIds
-        .filter(id => !signedIdSet.has(id))
-        .map(id => activityMap[id])
-        .filter(Boolean)
-        .map(item => enhanceRecord(item, "候补中", false))
-        .sort((a, b) => (a.stamp || Infinity) - (b.stamp || Infinity));
-
-      const upcomingSigned = signedRecords.filter(item => item.stamp && item.stamp >= now).length;
-
-      const upcomingAll = allActivities
-        .map(item => ({ ...item, stamp: parseStart(item.startAt) }))
-        .filter(item => item.stamp && item.stamp >= now)
-        .sort((a, b) => a.stamp - b.stamp);
-
-      const nextActivity = upcomingAll[0]
-        ? {
-            title: upcomingAll[0].title,
-            startAt: upcomingAll[0].startAt,
-            venue: upcomingAll[0].venue
-          }
-        : null;
-
-      const waitedOnly = waitlistRecords.length;
-
-      const conversionRate =
-        signedIds.length === 0
-          ? "0%"
-          : `${Math.round((attendedIds.filter(id => signedIdSet.has(id)).length / signedIds.length) * 100)}%`;
-
-      this.setData({
-        summary: {
-          totalSigned: signedIds.length,
-          attendedCount: attendedIdSet.size,
-          conversionRate
-        },
-        insights: {
-          upcomingSigned,
-          waitlistCount: waitedOnly,
-          customActivities: customActivities.length,
-          nextActivity
-        },
-        signedList: signedRecords,
-        waitlistList: waitlistRecords
-      });
-    } catch (err) {
-      showError("统计信息更新失败", "profile.analytics.update", err);
+  applyFilter() {
+    const { mode, activeFilter, records, statusMeta } = this.data;
+    const filtered =
+      activeFilter === "all"
+        ? records
+        : records.filter(item => item.status === activeFilter);
+    if (mode === "signups") {
+      const highlight = this.pickHighlight(filtered);
+      const list = highlight
+        ? filtered.filter(item => item.id !== highlight.id)
+        : filtered;
+      this.setData({ highlight, displayRecords: list });
+      return;
     }
+    const attendanceList = filtered.map(item => ({
+      ...item,
+      statusLabel: statusMeta[item.status]?.label || "未知",
+      statusClass: statusMeta[item.status]?.className || "neutral"
+    }));
+    this.setData({ highlight: null, displayRecords: attendanceList });
   },
-  loadErrorLogs() {
-    try {
-      const logs = getLogs().map(log => ({
-        ...log,
-        displayTime: formatTimestamp(log.time)
-      }));
-      this.setData({ errorLogs: logs });
-    } catch (err) {
-      showError("读取日志失败", "profile.logs.load", err);
-    }
+
+  pickHighlight(list) {
+    if (!list.length) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const future = list
+      .filter(item => item.dateObj && item.dateObj >= today)
+      .sort((a, b) => (a.dateObj || 0) - (b.dateObj || 0));
+    return future[0] || list[0];
   },
-  handleToggleLogPanel() {
-    this.setData({ showLogPanel: !this.data.showLogPanel });
+
+  handleFilterTap(e) {
+    const { key } = e.currentTarget.dataset;
+    if (!key || key === this.data.activeFilter) return;
+    this.setData({ activeFilter: key }, () => this.applyFilter());
   },
-  handleClearLogs() {
-    clearLogs();
-    this.setData({ errorLogs: [], showLogPanel: false });
-    wx.showToast({ title: "已清空日志", icon: "none" });
+
+  handleRangeChange(e) {
+    const index = Number(e.detail.value || 0);
+    this.setData({ rangeIndex: index });
+    wx.showToast({ title: `${this.data.rangeOptions[index]}（占位）`, icon: "none" });
   },
-  handleToggleAttend(e) {
+
+  handleOpenDetail(e) {
     const { id } = e.currentTarget.dataset;
     if (!id) return;
+    wx.navigateTo({
+      url: `/pages/activity/detail/detail?id=${id}`,
+      fail: () => wx.showToast({ title: "活动详情暂不可用", icon: "none" })
+    });
+  },
 
-    const raw = wx.getStorageSync("attendedActivities");
-    let map = {};
-
-    if (Array.isArray(raw)) {
-      raw.forEach(entry => {
-        if (typeof entry === "string") {
-          map[entry] = true;
-        } else if (entry && typeof entry === "object") {
-          const key = entry._id || entry.id || entry.activityId;
-          if (key) map[key] = entry.active !== false;
-        }
-      });
-    } else if (raw && typeof raw === "object") {
-      map = { ...raw };
-    }
-
-    if (map[id]) {
-      delete map[id];
-      wx.showToast({ title: "已取消到场", icon: "none" });
-    } else {
-      map[id] = true;
-      wx.showToast({ title: "已标记到场", icon: "none" });
-    }
-
-    wx.setStorageSync("attendedActivities", map);
-    this.updateAnalytics();
+  handleSearchTap() {
+    wx.switchTab({
+      url: "/pages/activity/list/list",
+      fail: () => wx.showToast({ title: "活动列表暂不可用", icon: "none" })
+    });
   }
 });

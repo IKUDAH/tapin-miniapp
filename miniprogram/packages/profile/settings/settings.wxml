@@ -1,0 +1,60 @@
+<view class="page">
+  <view class="card profile-card">
+    <view class="profile-header">
+      <image class="avatar" src="{{profile.avatar}}" mode="aspectFill" />
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="handleAvatarChange">
+        更换头像
+      </button>
+    </view>
+
+    <view class="form-grid">
+      <view class="field">
+        <view class="label">昵称</view>
+        <input class="input" value="{{profile.name}}" placeholder="请输入昵称" data-field="name" bindinput="handleInput" />
+      </view>
+      <view class="field">
+        <view class="label">签名</view>
+        <input class="input" value="{{profile.tagline}}" placeholder="一句话介绍自己" data-field="tagline" bindinput="handleInput" />
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="label">个人简介</view>
+      <textarea class="textarea" value="{{profile.bio}}" placeholder="补充更多个人信息" auto-height data-field="bio" bindinput="handleInput" />
+    </view>
+  </view>
+
+  <view class="card team-card">
+    <view class="section-title">球队信息</view>
+    <block wx:if="{{profile.team.joined}}">
+      <view class="team-row">
+        <view>
+          <view class="team-name">{{profile.team.name}}</view>
+          <view class="team-role">我的角色：{{profile.team.roleLabel}}</view>
+        </view>
+        <button class="team-btn" bindtap="handleManageTeam">管理球队</button>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="team-empty">
+        <view class="team-empty-title">尚未加入任何球队</view>
+        <view class="team-empty-desc">加入球队后可查看所属球队与角色</view>
+        <button class="team-btn" bindtap="handleJoinTeam">搜索并加入球队</button>
+      </view>
+    </block>
+  </view>
+
+  <view class="card notify-card">
+    <view class="notify-row">
+      <view>
+        <view class="label">活动更新提醒</view>
+        <view class="hint">开启后将推送报名、出勤等变动通知</view>
+      </view>
+      <switch checked="{{profile.notifyUpdate}}" bindchange="handleNotifyChange" color="#0f172a" />
+    </view>
+  </view>
+
+  <view class="footer">
+    <button class="save-btn" type="primary" bindtap="handleSave">保存设置</button>
+  </view>
+</view>

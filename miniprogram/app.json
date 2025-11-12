@@ -6,8 +6,8 @@
     "pages/activity/detail",
     "pages/activity/create",
     "pages/activity/calendar",
+    "pages/activity/poster",
     "pages/me/index",
-    "pages/profile/settings",
     "pages/team/home/home",
     "pages/team/members/members",
     "pages/team/rankings/rankings",
@@ -39,7 +39,7 @@
     },
     {
       "root": "packages/profile",
-      "pages": ["me/stats"]
+      "pages": ["me/stats", "settings/settings"]
     }
   ]
 }
