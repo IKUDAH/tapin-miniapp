@@ -46,6 +46,20 @@ const formatDateKey = stamp => {
   return `${y}-${m}-${d}`;
 };
 
+const CITY_OPTIONS = ["全部", "上海", "北京", "深圳", "广州"];
+const PROJECT_OPTIONS = ["全部", "11 人制", "7 人制", "5 人制", "训练营"];
+const MODE_ACTIVITY = "activity";
+const MODE_VENUE = "venue";
+
+const normalizeCityName = name => (name || "").replace(/市$/u, "");
+const normalizeProjectKey = raw => (raw || "").toString().trim().toLowerCase() || "其他";
+const roughCityFromLatLng = (lat, lng) => {
+  if (lat >= 38) return "北京";
+  if (lat >= 30 && lng >= 119 && lng <= 123) return "上海";
+  if (lat >= 22 && lat <= 25) return "广州";
+  return "深圳";
+};
+
 Page({
   data: {
     searchTerm: "",
@@ -57,17 +71,32 @@ Page({
     activities: [],
     loading: false,
     showSkeleton: true,
-    summary: { total: 0, signed: 0, waitlist: 0 }
+    summary: { total: 0, signed: 0, waitlist: 0 },
+    cityOptions: CITY_OPTIONS,
+    projectOptions: PROJECT_OPTIONS,
+    cityIndex: 0,
+    projectIndex: 0,
+    modeFilter: MODE_ACTIVITY,
+    currentCityName: CITY_OPTIONS[0]
   },
   onLoad() {
     const saved = wx.getStorageSync(FILTER_STORAGE_KEY) || {};
-    this.setData({
-      searchTerm: saved.searchTerm || "",
-      filter: saved.filter || "all",
-      dateFilter: saved.dateFilter || "all",
-      viewMode: saved.viewMode || "list"
-    });
-    this.refreshActivities();
+    this.setData(
+      {
+        searchTerm: saved.searchTerm || "",
+        filter: saved.filter || "all",
+        dateFilter: saved.dateFilter || "all",
+        viewMode: saved.viewMode || "list",
+        cityIndex: Number.isInteger(saved.cityIndex) ? saved.cityIndex : 0,
+        projectIndex: Number.isInteger(saved.projectIndex) ? saved.projectIndex : 0,
+        modeFilter: saved.modeFilter || MODE_ACTIVITY,
+        currentCityName: CITY_OPTIONS[Number.isInteger(saved.cityIndex) ? saved.cityIndex : 0] || CITY_OPTIONS[0]
+      },
+      () => {
+        this.initLocation();
+        this.refreshActivities();
+      }
+    );
   },
   onShow() {
     const selectedDate = wx.getStorageSync("calendarSelectedDate");
@@ -132,12 +161,63 @@ Page({
     if (!this.data.specificDate) return;
     this.setData({ specificDate: "" }, () => this.applyFilter());
   },
+  initLocation() {
+    if (this.data.cityIndex !== 0) return;
+    wx.getLocation({
+      type: "gcj02",
+      success: res => {
+        const guessed = roughCityFromLatLng(res.latitude, res.longitude);
+        const idx = CITY_OPTIONS.indexOf(guessed);
+        if (idx > 0) {
+          this.setData({ cityIndex: idx, currentCityName: guessed }, () => {
+            this.persistFilter();
+            this.applyFilter();
+          });
+        }
+      }
+    });
+  },
+  handleCityChange(e) {
+    const idx = Number(e.detail.value || 0);
+    if (idx === this.data.cityIndex) return;
+    this.setData(
+      {
+        cityIndex: idx,
+        currentCityName: this.data.cityOptions[idx] || this.data.cityOptions[0]
+      },
+      () => {
+        this.persistFilter();
+        this.applyFilter();
+      }
+    );
+  },
+  handleProjectChange(e) {
+    const idx = Number(e.detail.value || 0);
+    if (idx === this.data.projectIndex) return;
+    this.setData({ projectIndex: idx }, () => {
+      this.persistFilter();
+      this.applyFilter();
+    });
+  },
+  handleModeTap(e) {
+    const { mode } = e.currentTarget.dataset;
+    if (!mode || mode === this.data.modeFilter) return;
+    if (mode === MODE_VENUE) {
+      const city = encodeURIComponent(this.data.cityOptions[this.data.cityIndex] || "");
+      wx.navigateTo({ url: `/pages/venue/list?city=${city}` });
+      return;
+    }
+    this.setData({ modeFilter: MODE_ACTIVITY }, () => this.persistFilter());
+  },
   persistFilter() {
     wx.setStorageSync(FILTER_STORAGE_KEY, {
       searchTerm: this.data.searchTerm,
       filter: this.data.filter,
       dateFilter: this.data.dateFilter,
-      viewMode: this.data.viewMode
+      viewMode: this.data.viewMode,
+      cityIndex: this.data.cityIndex,
+      projectIndex: this.data.projectIndex,
+      modeFilter: this.data.modeFilter
     });
   },
   onPullDownRefresh() {
@@ -166,10 +246,12 @@ Page({
       ]
         .map(item => {
           const startStamp = parseStart(item.startAt);
-          const visibility = item.visibility || "public";
-          const teamAllowed = visibility === "team_only" ? userTeams.includes(item.teamId) : true;
+          const cityDisplay = normalizeCityName(item.city || item.location?.city || "未知");
+          const projectKey = normalizeProjectKey(item.project || item.sport || item.category);
           return {
             ...item,
+            cityDisplay,
+            projectKey,
             isCustom: !!item.isCustom,
             isTeamOnly: visibility === "team_only",
             teamAllowed,
@@ -196,7 +278,20 @@ Page({
   },
   applyFilter() {
     const now = Date.now();
-    const { searchTerm, filter, dateFilter, specificDate, allActivities } = this.data;
+    const {
+      searchTerm,
+      filter,
+      dateFilter,
+      specificDate,
+      allActivities,
+      cityOptions,
+      cityIndex,
+      projectOptions,
+      projectIndex
+    } = this.data;
+
+    const cityFilter = cityIndex > 0 ? normalizeCityName(cityOptions[cityIndex]) : "";
+    const projectFilter = projectIndex > 0 ? projectOptions[projectIndex].toLowerCase() : "";
 
     const upcoming = allActivities.filter(item => item._startStamp >= now || item._startStamp === Infinity);
 
@@ -214,21 +309,26 @@ Page({
       ? rangeFiltered.filter(item => item._startStamp !== Infinity && formatDateKey(item._startStamp) === specificDate)
       : rangeFiltered;
 
-    const keyword = searchTerm.toLowerCase();
     const statusFiltered = dateFiltered.filter(item => {
       if (filter === "signed") return item.isSigned;
       if (filter === "waitlist") return item.isWaitlisted && !item.isSigned;
       return true;
     });
-
-    const list = searchTerm
-      ? statusFiltered.filter(item => item.title.toLowerCase().includes(keyword))
+    const cityFiltered = cityFilter
+      ? statusFiltered.filter(item => normalizeCityName(item.cityDisplay) === cityFilter)
       : statusFiltered;
+    const projectFiltered = projectFilter
+      ? cityFiltered.filter(item => item.projectKey === projectFilter)
+      : cityFiltered;
+    const keyword = searchTerm.toLowerCase();
+    const list = searchTerm
+      ? projectFiltered.filter(item => item.title.toLowerCase().includes(keyword))
+      : projectFiltered;
 
     const summary = {
-      total: statusFiltered.length,
-      signed: statusFiltered.filter(item => item.isSigned).length,
-      waitlist: statusFiltered.filter(item => item.isWaitlisted && !item.isSigned).length
+      total: projectFiltered.length,
+      signed: projectFiltered.filter(item => item.isSigned).length,
+      waitlist: projectFiltered.filter(item => item.isWaitlisted && !item.isSigned).length
     };
 
     this.setData({

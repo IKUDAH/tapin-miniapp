@@ -94,6 +94,21 @@
         <button class="link" bindtap="handleClearSpecificDate">清除日期</button>
       </view>
 
+      <view class="filters-panel">
+        <view class="triple-filter">
+          <picker class="filter-chip" mode="selector" range="{{cityOptions}}" value="{{cityIndex}}" bindchange="handleCityChange">
+            <view class="chip-inner">城市：{{cityOptions[cityIndex]}}</view>
+          </picker>
+          <picker class="filter-chip" mode="selector" range="{{projectOptions}}" value="{{projectIndex}}" bindchange="handleProjectChange">
+            <view class="chip-inner">项目：{{projectOptions[projectIndex]}}</view>
+          </picker>
+          <view class="mode-switch">
+            <button class="mode-btn {{modeFilter === 'activity' ? 'active' : ''}}" data-mode="activity" bindtap="handleModeTap">活动</button>
+            <button class="mode-btn {{modeFilter === 'venue' ? 'active' : ''}}" data-mode="venue" bindtap="handleModeTap">球场</button>
+          </view>
+        </view>
+      </view>
+
       <view class="summary-bar">
         <view class="summary-item">
           <view class="summary-number">{{summary.total}}</view>

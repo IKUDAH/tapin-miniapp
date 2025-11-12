@@ -1,0 +1,64 @@
+<view class="page">
+  <view class="location-badge">{{locationText}}</view>
+
+  <view class="filter-bar card">
+    <view class="filter-chip" bindtap="handleActivityTap">
+      <view class="chip-inner">活动：{{activeActivity}}</view>
+    </view>
+    <picker
+      class="filter-chip"
+      mode="selector"
+      range="{{dateOptions}}"
+      range-key="label"
+      value="{{dateIndex}}"
+      bindchange="handleDateChange"
+    >
+      <view class="chip-inner">日期：{{dateOptions[dateIndex].label}}</view>
+    </picker>
+    <picker class="filter-chip" mode="selector" range="{{cityOptions}}" value="{{cityIndex}}" bindchange="handleCityChange">
+      <view class="chip-inner">城市：{{cityOptions[cityIndex]}}</view>
+    </picker>
+  </view>
+
+  <block wx:if="{{loading}}">
+    <view class="loading card">加载中...</view>
+  </block>
+
+  <block wx:elif="{{venues.length}}">
+    <view class="venue-list">
+      <block wx:for="{{venues}}" wx:key="id">
+        <view class="venue-card card" data-id="{{item.id}}" bindtap="handleOpenDetail">
+          <image class="cover" src="{{item.cover}}" mode="aspectFill" />
+          <view class="info">
+            <view class="title">{{item.name}}</view>
+            <view class="meta">{{item.city}} · {{item.address}}</view>
+            <view class="tags">
+              <text class="tag" wx:for="{{item.tags}}" wx:key="*this">{{item}}</text>
+            </view>
+            <view class="price">{{item.priceRange}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <view class="empty card" wx:else>{{emptyText}}</view>
+
+  <view class="activity-sheet" wx:if="{{showActivitySheet}}" bindtap="handleCloseActivitySheet">
+    <view class="activity-panel" bindtap="stopPropagation">
+      <view class="sheet-title">选择活动类型</view>
+      <view class="sheet-list">
+        <block wx:for="{{activityOptions}}" wx:key="*this">
+          <view
+            class="sheet-item {{activeActivity === item ? 'active' : ''}}"
+            data-value="{{item}}"
+            bindtap="handleSelectActivity"
+          >
+            {{item}}
+          </view>
+        </block>
+      </view>
+      <view class="sheet-cancel" bindtap="handleCloseActivitySheet">取消</view>
+    </view>
+  </view>
+</view>

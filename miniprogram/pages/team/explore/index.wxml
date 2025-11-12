@@ -1,0 +1,184 @@
+<scroll-view scroll-y class="page">
+  <view class="container">
+    <view class="header">
+      <view class="location">{{locationText}}</view>
+      <button class="refresh-btn" size="mini" bindtap="initLocation">刷新定位</button>
+    </view>
+
+    <view class="search-card">
+      <view class="search-input">
+        <icon type="search" size="16" color="#64748b" />
+        <input
+          value="{{searchTerm}}"
+          placeholder="搜索球队或队长"
+          confirm-type="search"
+          bindinput="handleSearchInput"
+        />
+        <icon
+          wx:if="{{searchTerm}}"
+          type="clear"
+          size="16"
+          color="#94a3b8"
+          bindtap="handleClearSearch"
+        />
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">
+        <text>我的球队</text>
+        <text class="badge">{{myTeams.length}}</text>
+      </view>
+      <view wx:if="{{myTeams.length}}" class="my-teams">
+        <scroll-view scroll-x class="my-scroll" enable-flex>
+          <view class="my-track">
+            <block wx:for="{{myTeams}}" wx:key="id">
+              <view class="team-chip" data-id="{{item.id}}" bindtap="handleTapMyTeam">
+                <view class="chip-top">
+                  <view class="chip-title">{{item.name}}</view>
+                  <view class="chip-tags">
+                    <text class="chip-tag">{{item.city}}</text>
+                    <text class="chip-tag">成员 {{item.memberCount}}</text>
+                  </view>
+                </view>
+                <view class="chip-middle">
+                  <view class="chip-meta">
+                    <text>成立于 {{item.foundedAt}}</text>
+                    <text>主场 {{item.homeGround || "待定"}}</text>
+                  </view>
+                </view>
+                <view class="chip-bottom">
+                  <view class="captain-block">
+                    <image
+                      wx:if="{{item.captainAvatar}}"
+                      class="captain-avatar"
+                      src="{{item.captainAvatar}}"
+                      mode="aspectFill"
+                    />
+                    <view wx:else class="captain-placeholder">{{item.captain.slice(0,1)}}</view>
+                    <view class="captain-name">队长 {{item.captain}}</view>
+                  </view>
+                  <view class="chip-activity">
+                    <text class="label">最近活动</text>
+                    <text class="value">{{item.lastActivity || "暂无记录"}}</text>
+                  </view>
+                </view>
+              </view>
+            </block>
+          </view>
+        </scroll-view>
+        <view wx:if="{{hasMoreMine}}" class="hint">左右滑动查看更多球队</view>
+      </view>
+      <view wx:else class="empty-hint">
+        你还没有加入任何球队，快去发现并加入吧！
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">
+        <text>同城球队</text>
+        <text class="subtitle">基于当前位置推荐</text>
+      </view>
+      <block wx:if="{{sameCityTeams.length}}">
+        <block wx:for="{{sameCityTeams}}" wx:key="id">
+          <view class="team-card" data-id="{{item.id}}" bindtap="handleTapTeam">
+            <view class="card-header">
+              <view class="card-left">
+                <view class="card-title">{{item.name}}</view>
+                <view class="card-tags">
+                  <text class="card-tag">{{item.city}}</text>
+                  <text class="card-tag">成员 {{item.memberCount}}</text>
+                </view>
+              </view>
+              <view class="card-action">
+                <view wx:if="{{item.isInviteOnly}}" class="invite-only">需邀请</view>
+                <button
+                  wx:elif="{{!item.isInviteOnly}}"
+                  class="action-btn"
+                  size="mini"
+                >
+                  申请加入
+                </button>
+              </view>
+            </view>
+            <view class="card-meta">
+              <text>成立于 {{item.foundedAt}}</text>
+              <text>主场 {{item.homeGround || "待定"}}</text>
+            </view>
+            <view class="card-footer">
+              <view class="captain-block">
+                <image
+                  wx:if="{{item.captainAvatar}}"
+                  class="captain-avatar"
+                  src="{{item.captainAvatar}}"
+                  mode="aspectFill"
+                />
+                <view wx:else class="captain-placeholder">{{item.captain.slice(0,1)}}</view>
+                <view class="captain-name">队长 {{item.captain}}</view>
+              </view>
+              <view class="card-activity">
+                <text class="label">最近活动</text>
+                <text class="value">{{item.lastActivity || "暂无记录"}}</text>
+              </view>
+            </view>
+            <view wx:if="{{item.responseEta}}" class="eta">{{item.responseEta}}</view>
+          </view>
+        </block>
+      </block>
+      <view wx:else class="empty-hint">暂无同城球队，试试搜索其他城市。</view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">
+        <text>全部球队</text>
+      </view>
+      <block wx:if="{{otherTeams.length}}">
+        <block wx:for="{{otherTeams}}" wx:key="id">
+          <view class="team-card" data-id="{{item.id}}" bindtap="handleTapTeam">
+            <view class="card-header">
+              <view class="card-left">
+                <view class="card-title">{{item.name}}</view>
+                <view class="card-tags">
+                  <text class="card-tag">{{item.city}}</text>
+                  <text class="card-tag">成员 {{item.memberCount}}</text>
+                </view>
+              </view>
+              <view class="card-action">
+                <view wx:if="{{item.isInviteOnly}}" class="invite-only">需邀请</view>
+                <button
+                  wx:elif="{{!item.isInviteOnly}}"
+                  class="action-btn"
+                  size="mini"
+                >
+                  加入
+                </button>
+              </view>
+            </view>
+            <view class="card-meta">
+              <text>成立于 {{item.foundedAt}}</text>
+              <text>主场 {{item.homeGround || "待定"}}</text>
+            </view>
+            <view class="card-footer">
+              <view class="captain-block">
+                <image
+                  wx:if="{{item.captainAvatar}}"
+                  class="captain-avatar"
+                  src="{{item.captainAvatar}}"
+                  mode="aspectFill"
+                />
+                <view wx:else class="captain-placeholder">{{item.captain.slice(0,1)}}</view>
+                <view class="captain-name">队长 {{item.captain}}</view>
+              </view>
+              <view class="card-activity">
+                <text class="label">最近活动</text>
+                <text class="value">{{item.lastActivity || "暂无记录"}}</text>
+              </view>
+            </view>
+            <view wx:if="{{item.responseEta}}" class="eta">{{item.responseEta}}</view>
+          </view>
+        </block>
+      </block>
+      <view wx:else class="empty-hint">暂无球队信息。</view>
+    </view>
+  </view>
+</scroll-view>

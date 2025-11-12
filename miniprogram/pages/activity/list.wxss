@@ -295,3 +295,53 @@
   font-size: 26rpx;
   color: #64748b;
 }
+
+.filters-panel {
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 12rpx 24rpx rgba(15, 23, 42, 0.06);
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.triple-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  align-items: center;
+}
+
+.triple-filter .filter-chip {
+  flex: 1 1 calc(50% - 8rpx);
+  height: 68rpx;
+  border-radius: 18rpx;
+  background: #f1f5f9;
+}
+
+.triple-filter .chip-inner {
+  font-size: 26rpx;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.triple-filter .mode-switch {
+  flex: 1 1 100%;
+  display: flex;
+  gap: 12rpx;
+}
+
+.mode-btn {
+  flex: 1;
+  height: 68rpx;
+  border-radius: 18rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.mode-btn.active {
+  color: #ffffff;
+  background: #0f172a;
+  box-shadow: 0 8rpx 18rpx rgba(15, 23, 42, 0.18);
+}

@@ -1,0 +1,32 @@
+<view class="page" wx:if="{{venue}}">
+  <view class="card">
+    <view class="title">{{venue.name}}</view>
+    <view class="meta">{{venue.city}} · {{venue.address}}</view>
+  </view>
+
+  <view class="card">
+    <view class="label">选择日期</view>
+    <picker mode="selector" range="{{dates}}" range-key="label" value="{{dateIndex}}" bindchange="handleDateChange">
+      <view class="picker-display">{{dates[dateIndex].label}}</view>
+    </picker>
+  </view>
+
+  <view class="card">
+    <view class="label">选择时段</view>
+    <view class="slot-grid">
+      <block wx:for="{{slots}}" wx:key="id">
+        <view
+          class="slot {{selectedSlot === item.id ? 'selected' : ''}} {{!item.available ? 'disabled' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="handleSelectSlot"
+        >
+          {{item.label}}
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="footer">
+    <button class="submit" type="primary" bindtap="handleSubmit">提交预约</button>
+  </view>
+</view>

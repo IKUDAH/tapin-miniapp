@@ -8,11 +8,15 @@
     "pages/activity/calendar",
     "pages/activity/poster",
     "pages/me/index",
+    "pages/team/explore/index",
     "pages/team/home/home",
     "pages/team/members/members",
     "pages/team/rankings/rankings",
     "pages/team/settings/settings",
-    "pages/team/create/create"
+    "pages/team/create/create",
+    "pages/venue/list",
+    "pages/venue/detail",
+    "pages/venue/booking"
   ],
   "tabBar": {
     "color": "#9ca3af",
@@ -21,14 +25,8 @@
     "borderStyle": "white",
     "list": [
       { "pagePath": "pages/activity/list", "text": "活动" },
-      {
-        "pagePath": "pages/team/home/home",
-        "text": "球队"
-      },
-      {
-        "pagePath": "pages/me/index",
-        "text": "我的"
-      }
+      { "pagePath": "pages/team/explore/index", "text": "球队" },
+      { "pagePath": "pages/me/index", "text": "我的" }
     ]
   },
   "style": "v2",

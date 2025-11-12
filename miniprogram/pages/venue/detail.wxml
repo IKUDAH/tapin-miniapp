@@ -1,0 +1,28 @@
+<view class="page" wx:if="{{venue}}">
+  <image class="hero" src="{{venue.cover}}" mode="aspectFill" />
+  <view class="content card">
+    <view class="title">{{venue.name}}</view>
+    <view class="meta">{{venue.city}} · {{venue.address}}</view>
+    <view class="tags">
+      <text class="tag" wx:for="{{venue.tags}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view class="section">
+      <view class="label">开放时间</view>
+      <view class="value">{{venue.openHours}}</view>
+    </view>
+    <view class="section">
+      <view class="label">场地项目</view>
+      <view class="value">{{venue.sports.join(" / ")}}</view>
+    </view>
+    <view class="section">
+      <view class="label">评分</view>
+      <view class="value">⭐️ {{venue.rating}}</view>
+    </view>
+    <view class="description">{{venue.description}}</view>
+  </view>
+
+  <view class="footer">
+    <view class="price">{{venue.priceRange}}</view>
+    <button class="action-btn" type="primary" bindtap="handleGoBooking">预约场馆</button>
+  </view>
+</view>
