@@ -1,27 +1,57 @@
 <!-- TODO: 接口对接阶段替换为云端数据；getTeam、getMembers 对接云端 -->
 <view class="page">
-  <view class="card team-card">
-    <view class="team-header">
-      <image
-        class="team-logo"
-        src="{{team.logo || 'https://dummyimage.com/200x200/0f172a/ffffff&text=Team'}}"
-        mode="aspectFill"
-      />
-      <view class="team-text">
-        <view class="team-name">{{team.name || "未命名球队"}}</view>
-        <view class="team-desc">{{team.description || "尚未填写球队简介"}}</view>
-      </view>
-      <button class="share-btn" open-type="share">分享</button>
+  <!-- Hero Card - C 方案 -->
+<view class="hero-card">
+
+  <!-- 顶部：队名 + 身份 -->
+  <view class="hero-top">
+    <view class="hero-title-area">
+      <text class="hero-name">{{team.name}}</text>
+      <text class="hero-slogan">{{team.slogan}}</text>
     </view>
-    <button
-      wx:if="{{isAdmin}}"
-      class="top-settings"
-      size="mini"
-      bindtap="handleGoSettings"
-    >
-     编辑
-    </button>
+
+    <view class="hero-role-tag">
+      {{myRole}}
+    </view>
   </view>
+
+  <!-- 第二行：Logo + 信息 -->
+  <view class="hero-middle">
+    <image class="hero-logo" src="{{team.logo}}" mode="aspectFill"></image>
+
+    <view class="hero-info-grid">
+      <view class="info-item">
+        <text class="info-label">城市</text>
+        <text class="info-value">{{team.city || "成都"}}</text>
+      </view>
+
+      <view class="info-item">
+        <text class="info-label">成员</text>
+        <text class="info-value">{{team.members}} 28</text>
+      </view>
+
+      <view class="info-item">
+        <text class="info-label">主场</text>
+        <text class="info-value">{{team.home || "海德体育"}}</text>
+      </view>
+
+      <view class="info-item">
+        <text class="info-label">成立</text>
+        <text class="info-value">{{team.createdAt || "1983"}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 第三行：操作按钮 -->
+  <view class="hero-actions">
+    <view class="hero-btn ghost" bindtap="handleEdit">编辑</view>
+    <view class="hero-btn ghost" bindtap="handleShare">分享</view>
+  </view>
+
+</view>
+
+
+
 
   <view class="card info-card">
     <view class="info-row">

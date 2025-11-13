@@ -14,7 +14,7 @@ const formatDate = stamp => {
 Page({
   data: {
     teamId: "",
-    team: null,
+    team: {},
     membersPreview: [],
     isMember: false,
     isAdmin: false,
@@ -28,6 +28,7 @@ Page({
   },
   onLoad(options = {}) {
     const teamId = options.teamId || "t1";
+    wx.showShareMenu({ withShareTicket: true, menus: ["shareAppMessage"] });
     this.setData({ teamId }, () => {
       this.loadTeam();
       this.loadMembers();
@@ -38,25 +39,36 @@ Page({
     this.prepareShortcuts();
   },
   loadTeam() {
-    const team = getMockTeam(this.data.teamId) || {};
-    const isMember = !!team.isMember;
-    const isAdmin = !!team.isAdmin;
-    const joinPolicy = team.joinPolicy || "public";
-    const myRole = team.myRoleLabel || team.roleLabel || (isMember ? "队员" : "游客");
+    const rawTeam = getMockTeam(this.data.teamId) || {};
+    const normalizedTeam = {
+      ...rawTeam,
+      logo: rawTeam.logo || rawTeam.avatar || "",
+      slogan: rawTeam.slogan || rawTeam.motto || "",
+      city: rawTeam.city || rawTeam.location || "",
+      description: rawTeam.description || rawTeam.bio || ""
+    };
+    const isMember = !!normalizedTeam.isMember;
+    const isAdmin = !!normalizedTeam.isAdmin;
+    const joinPolicy = normalizedTeam.joinPolicy || "public";
+    const memberCount = normalizedTeam.memberCount || normalizedTeam.membersTotal || 0;
+    const myRole =
+      normalizedTeam.myRoleLabel ||
+      normalizedTeam.roleLabel ||
+      (isMember ? "队员" : "游客");
     const joinButtonText =
       isMember ? "" : joinPolicy === "public" ? "加入球队" : "申请加入";
     this.setData({
-      team,
+      team: normalizedTeam,
       isMember,
       isAdmin,
       joinPolicy,
       myRole,
       joinButtonText,
-      memberCount: team.memberCount || 0,
-      createdAt: formatDate(team.createdAt),
-      homeCourt: team.homeCourt || team.venue || "未填写"
+      memberCount,
+      createdAt: formatDate(normalizedTeam.createdAt),
+      homeCourt: normalizedTeam.homeCourt || normalizedTeam.venue || "未填写"
     });
-    wx.setNavigationBarTitle({ title: team.name || "球队主页" });
+    wx.setNavigationBarTitle({ title: normalizedTeam.name || "球队主页" });
     this.prepareShortcuts();
   },
   loadMembers() {
@@ -126,11 +138,24 @@ Page({
   handleGoSettings() {
     wx.navigateTo({ url: `/pages/team/settings/settings?teamId=${this.data.teamId}` });
   },
+  handleEdit() {
+    if (!this.data.isAdmin) {
+      wx.showToast({ title: "仅队长可编辑", icon: "none" });
+      return;
+    }
+    wx.navigateTo({
+      url: `/pages/team/settings/settings?teamId=${this.data.teamId}`
+    });
+  },
+  handleShare() {
+    wx.showShareMenu({ withShareTicket: true });
+  },
   onShareAppMessage() {
-    const team = this.data.team || {};
+    const { teamId, team, defaultTeamLogo } = this.data;
     return {
-      title: `加入 ${team.name || "球队"}`,
-      path: `/pages/team/home/home?teamId=${this.data.teamId}`
+      title: team.name ? `加入 ${team.name}` : "加入我的球队",
+      path: `/pages/team/home/home?teamId=${teamId}`,
+      imageUrl: team.logo || defaultTeamLogo
     };
   }
 });
